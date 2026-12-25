@@ -47,7 +47,8 @@
   "scripts": {
     "build": "next build",
     "start": "next start",
-    "api": "node --use-env-proxy api/start.ts",
+    "api": "node --env-file-if-exists=.env.api --use-env-proxy api/start.ts",
+    "telegram:menu": "node --env-file-if-exists=.env.telegram tools/telegram-menu.ts",
     "test": "vitest run api app",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
