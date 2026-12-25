@@ -1,3 +1,4 @@
+import { usesLocalPin, unlockLocal } from "./local-pin"
 import { seal, unseal } from "./vault"
 
 const prefix = "device2:"
@@ -86,6 +87,7 @@ export async function sealDevice(
 }
 
 export async function unlock(record: string, input: string) {
+  if (usesLocalPin(record)) return unlockLocal(record, input)
   if (!usesDevice(record)) return unseal(record, input)
   const fields = record.split(":")
   if (fields.length !== 3) throw new Error("Invalid record")

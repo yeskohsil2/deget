@@ -7,13 +7,19 @@ export function Pad({
   busy,
   error,
   submit,
-  back,
+  device,
+  enroll,
+  cancel,
+  local,
 }: {
   create: boolean
   busy: boolean
   error: string
   submit: (pin: string) => void
-  back?: () => void
+  device: boolean
+  enroll?: () => void
+  cancel?: () => void
+  local?: () => void
 }) {
   const [pin, setPin] = useState("")
   const [first, remember] = useState("")
@@ -41,20 +47,29 @@ export function Pad({
   }
   return (
     <section className="pad">
-      <Icon name="face" />
+      <Icon name={device ? "face" : "shield"} />
       <h1>
         {busy
-          ? "Подтвердите вход"
+          ? device
+            ? "Подтвердите вход"
+            : "Проверяем…"
           : first
             ? "Повторите код"
             : create
               ? "Придумайте код"
               : "Введите код"}
       </h1>
-      <p>
+      <p role="status">
         {mismatch
           ? "Коды не совпали. Попробуйте снова."
-          : error || "Затем подтвердите доступ на устройстве"}
+          : error ||
+            (first
+              ? "Введите те же четыре цифры"
+              : device
+                ? "Затем подтвердите доступ на устройстве"
+                : create
+                  ? "Четыре цифры для входа и переводов"
+                  : "Чтобы открыть кошелёк")}
       </p>
       <div className="dots" aria-label={`Введено цифр: ${pin.length}`}>
         {[0, 1, 2, 3].map((n) => (
@@ -89,11 +104,24 @@ export function Pad({
           <Icon name="erase" />
         </button>
       </div>
-      {back && (
-        <button className="quiet" disabled={busy} onClick={back}>
-          Изменить способ входа
-        </button>
-      )}
+      <div className="padActions">
+        {!first && !pin && enroll && (
+          <button className="quiet" disabled={busy} onClick={enroll}>
+            <Icon name="face" />
+            Код и ключ доступа
+          </button>
+        )}
+        {local && (
+          <button className="quiet" disabled={busy} onClick={local}>
+            Только код
+          </button>
+        )}
+        {cancel && (
+          <button className="quiet" disabled={busy} onClick={cancel}>
+            Отменить
+          </button>
+        )}
+      </div>
     </section>
   )
 }

@@ -1,4 +1,15 @@
-import { test, expect } from "@playwright/test"
+import { test, expect, type Page } from "@playwright/test"
+
+async function enterPin(page: Page, code = "6082") {
+  for (const digit of code)
+    await page.getByRole("button", { name: digit, exact: true }).click()
+}
+async function createPin(page: Page) {
+  await expect(page.getByText("Придумайте код")).toBeVisible()
+  await enterPin(page)
+  await enterPin(page)
+  await expect(page.locator("nav")).toBeVisible({ timeout: 20000 })
+}
 
 test("mobile shell and connectivity", async ({ page, context }) => {
   const response = await page.goto("/")
@@ -17,26 +28,36 @@ test("creates and reopens an encrypted local wallet", async ({ page }) => {
   await page.goto("/")
   await page.getByText("Создать кошелёк").click()
   const phrase = (await page.locator("li").allTextContents()).join(" ")
-  const password = crypto.randomUUID()
   await page.getByText("Проверить запись").click()
-  for (let index = 0; index < 3; index++) {
+  const first = await page.locator(".wordNumber").innerText()
+  const correct = phrase.split(" ")[Number(first) - 1]
+  for (let i = 0; i < 3; i++) {
+    await page
+      .locator(".options button")
+      .filter({ hasNotText: new RegExp("^" + correct + "$") })
+      .first()
+      .click()
+    if (i < 2) await expect(page.locator(".wordNumber")).toHaveText(first)
+  }
+  await expect(page.locator(".wordNumber")).not.toHaveText(first)
+  await expect(page.getByRole("status")).toContainText("Новые номера")
+  const used = new Set<number>()
+  for (let index = 0; index < 4; index++) {
     const position = Number(await page.locator(".wordNumber").textContent())
+    used.add(position)
     await page
       .locator(".options")
       .getByText(phrase.split(" ")[position - 1], { exact: true })
       .click()
   }
-  await page.getByText("Использовать пароль").click()
-  for (const input of await page.locator("input").all())
-    await input.fill(password)
-  await page.getByText("Зашифровать").click()
+  expect(used.size).toBe(4)
+  await createPin(page)
   await page.getByText("Настройки", { exact: true }).click()
   await expect(page.getByText("Заблокировать")).toBeVisible({ timeout: 20000 })
   const stored = await page.evaluate(() => JSON.stringify(localStorage))
-  expect(stored.includes(phrase) || stored.includes(password)).toBe(false)
+  expect(stored.includes(phrase)).toBe(false)
   await page.reload()
-  await page.locator("input").fill(password)
-  await page.getByText("Открыть", { exact: true }).click()
+  await enterPin(page)
   await page.getByText("Настройки", { exact: true }).click()
   await expect(page.getByText("Заблокировать")).toBeVisible({ timeout: 20000 })
 })
@@ -44,15 +65,11 @@ test("creates and reopens an encrypted local wallet", async ({ page }) => {
 test("restores test vector and displays a network-specific QR", async ({
   page,
 }) => {
-  const password = crypto.randomUUID()
   await page.goto("/")
   await page.getByText("Восстановить по фразе").click()
   await page.locator("textarea").fill("abandon ".repeat(11) + "about")
   await page.getByText("Продолжить").click()
-  await page.getByText("Использовать пароль").click()
-  for (const input of await page.locator("input").all())
-    await input.fill(password)
-  await page.getByText("Зашифровать").click()
+  await createPin(page)
   await page.getByText("Toncoin").click()
   await page.screenshot({ path: "test-results/assets.png" })
   await page.getByRole("dialog").getByText("Получить").click()
@@ -65,15 +82,11 @@ test("restores test vector and displays a network-specific QR", async ({
 })
 
 test("stores and removes a validated contact", async ({ page }) => {
-  const password = crypto.randomUUID()
   await page.goto("/")
   await page.getByText("Восстановить по фразе").click()
   await page.locator("textarea").fill("abandon ".repeat(11) + "about")
   await page.getByText("Продолжить").click()
-  await page.getByText("Использовать пароль").click()
-  for (const input of await page.locator("input").all())
-    await input.fill(password)
-  await page.getByText("Зашифровать").click()
+  await createPin(page)
   await page.getByText("Адреса", { exact: true }).click()
   await page.getByLabel("Имя").fill("Тест")
   await page
@@ -87,15 +100,11 @@ test("stores and removes a validated contact", async ({ page }) => {
 })
 
 test("rejects an invalid recipient before simulation", async ({ page }) => {
-  const password = crypto.randomUUID()
   await page.goto("/")
   await page.getByText("Восстановить по фразе").click()
   await page.locator("textarea").fill("abandon ".repeat(11) + "about")
   await page.getByText("Продолжить").click()
-  await page.getByText("Использовать пароль").click()
-  for (const input of await page.locator("input").all())
-    await input.fill(password)
-  await page.getByText("Зашифровать").click()
+  await createPin(page)
   await page.getByRole("button", { name: "Отправить", exact: true }).click()
   await page.getByLabel("Получатель").fill("0x0")
   await page.getByLabel("Сумма").fill("1")
@@ -113,15 +122,11 @@ test("keeps the static cover with reduced motion", async ({ page }) => {
 test("enforces USDC precision before submitting a simulation", async ({
   page,
 }) => {
-  const password = crypto.randomUUID()
   await page.goto("/")
   await page.getByText("Восстановить по фразе").click()
   await page.locator("textarea").fill("abandon ".repeat(11) + "about")
   await page.getByText("Продолжить").click()
-  await page.getByText("Использовать пароль").click()
-  for (const input of await page.locator("input").all())
-    await input.fill(password)
-  await page.getByText("Зашифровать").click()
+  await createPin(page)
   await page.getByRole("button", { name: /USDC/ }).click()
   await page
     .getByRole("dialog")
@@ -172,15 +177,11 @@ test("merges transfer pages by local day and keeps hashes inside details", async
       })),
     })
   })
-  const password = crypto.randomUUID()
   await page.goto("/")
   await page.getByText("Восстановить по фразе").click()
   await page.locator("textarea").fill("abandon ".repeat(11) + "about")
   await page.getByText("Продолжить").click()
-  await page.getByText("Использовать пароль").click()
-  for (const input of await page.locator("input").all())
-    await input.fill(password)
-  await page.getByText("Зашифровать").click()
+  await createPin(page)
   await expect(page.locator(".actions > button")).toHaveCount(5)
   await page.getByText("История", { exact: true }).click()
   const rows = page.locator(".feed .list button")

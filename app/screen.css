@@ -1084,3 +1084,127 @@ dialog section > h2:first-of-type {
 .deviceOption .glyph {
   margin: 0;
 }
+.steps,
+.padActions,
+.padActions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.steps {
+  gap: 16px;
+  margin: 8px 0 16px;
+}
+.steps span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  background: var(--surface);
+}
+.steps [aria-current] {
+  background: var(--blue);
+  color: #10151e;
+}
+.steps [data-complete="true"] {
+  background: #54a7ff24;
+  color: var(--blue);
+}
+.steps .glyph {
+  width: 18px;
+  height: 18px;
+}
+.challenge .prompt {
+  padding: 16px 0;
+}
+.prompt p {
+  margin-bottom: 0;
+}
+.prompt .wordNumber {
+  font-size: 64px;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+.challenge .options {
+  margin: 0;
+}
+.challenge .hint {
+  font-size: 14px;
+  color: #ffc18a;
+  min-height: 42px;
+}
+.padActions {
+  min-height: 52px;
+}
+.padActions button {
+  padding: 8px;
+  width: auto;
+  font-size: 14px;
+}
+.padActions .glyph {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+}
+.padActions button:last-child {
+  color: var(--muted);
+}
+.padActions button:first-child:not(:only-child) {
+  color: var(--blue);
+}
+.pad p {
+  min-height: 40px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .steps span {
+    transition:
+      background-color 200ms,
+      color 200ms,
+      transform 280ms var(--spring);
+  }
+  .steps [aria-current] {
+    transform: scale(1.1);
+  }
+  .challenge .hint:not(:empty) {
+    animation: signal 300ms ease-out;
+  }
+  .prompt .wordNumber {
+    animation: flip 300ms var(--settle);
+  }
+  @keyframes signal {
+    20%,
+    60% {
+      transform: translateX(-4px);
+    }
+    40%,
+    80% {
+      transform: translateX(4px);
+    }
+  }
+  @keyframes flip {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.85);
+    }
+  }
+}
+@media (max-height: 620px) {
+  .pad {
+    gap: 4px;
+  }
+  .pad .digits {
+    gap: 4px 16px;
+  }
+  .padActions,
+  .padActions button {
+    min-height: 44px;
+  }
+  .pad p {
+    min-height: 24px;
+  }
+}

@@ -1,5 +1,6 @@
 "use client"
 
+import { usesLocalPin, sealLocal, PinDelay } from "./local-pin"
 import { Pad } from "./pad"
 import { VerifyWords } from "./verify-words"
 import { Icon } from "./icons"
@@ -9,7 +10,7 @@ import { useEffect, useRef, useState } from "react"
 import { accounts, type Accounts } from "./accounts"
 import { Portfolio } from "./portfolio"
 import { Artwork } from "./artwork"
-import { restore, seal, unseal, vaultName, words } from "./vault"
+import { restore, vaultName, words } from "./vault"
 
 type Step =
   | "start"
@@ -18,9 +19,7 @@ type Step =
   | "import"
   | "locked"
   | "open"
-  | "protection"
   | "pin"
-  | "password"
   | "upgrade"
 
 export function Wallet() {
@@ -33,6 +32,7 @@ export function Wallet() {
   const secret = useRef<Uint8Array<ArrayBuffer> | null>(null)
   const [phrase, show] = useState("")
   const epoch = useRef(0)
+  const [session, renew] = useState(0)
   const previous = useRef<string | null>(null)
   const [credential, bind] = useState("")
   const [supported, available] = useState<boolean>()
@@ -55,6 +55,7 @@ export function Wallet() {
   function reset() {
     setAddresses(undefined)
     epoch.current++
+    renew((value) => value + 1)
     previous.current = null
     bind("")
     secret.current?.fill(0)
@@ -103,9 +104,7 @@ export function Wallet() {
       next("pin")
     } catch {
       if (generation === epoch.current)
-        reject(
-          "Устройство не подтвердило доступ. Повторите попытку или отмените настройку.",
-        )
+        reject("Подтверждение отменено. Можно продолжить с кодом.")
     } finally {
       if (generation === epoch.current) wait(false)
     }
@@ -113,19 +112,21 @@ export function Wallet() {
   async function submit(input: string) {
     if (busy) return
     const generation = epoch.current
-    const unlocking = step === "locked"
+    const original = localStorage.getItem(vaultName) ?? ""
+    const unlocking =
+      step === "locked" && (usesLocalPin(original) || usesDevice(original))
     let entropy: Uint8Array<ArrayBuffer> | undefined
     wait(true)
     fail("")
     try {
       const stored = localStorage.getItem(vaultName)
-      if (step === "upgrade") {
+      if (step === "upgrade" || (step === "locked" && !unlocking)) {
         if (!stored || usesDevice(stored)) return reset()
-        entropy = await unseal(stored, input)
+        entropy = await unlock(stored, input)
         if (generation !== epoch.current || document.hidden) return
         previous.current = stored
         secret.current = entropy.slice()
-        next("protection")
+        next("pin")
         return
       }
       entropy = unlocking
@@ -135,10 +136,9 @@ export function Wallet() {
       const derived = await accounts(entropy)
       if (generation !== epoch.current || document.hidden) return
       if (!unlocking) {
-        const record =
-          step === "pin"
-            ? await sealDevice(entropy, credential, input)
-            : await seal(entropy, input)
+        const record = credential
+          ? await sealDevice(entropy, credential, input)
+          : await sealLocal(entropy, input)
         await navigator.locks.request(vaultName, () => {
           if (generation !== epoch.current || document.hidden) return
           if (localStorage.getItem(vaultName) !== previous.current)
@@ -154,16 +154,16 @@ export function Wallet() {
       feedback("success")
       setAddresses(derived)
       next("open")
-    } catch {
+    } catch (error) {
       if (generation === epoch.current)
         reject(
-          step === "pin"
-            ? "Не удалось сохранить код. Подтвердите доступ или смените способ входа."
-            : unlocking && usesDevice(localStorage.getItem(vaultName) ?? "")
-              ? "Проверьте код и подтвердите вход на устройстве."
+          error instanceof PinDelay
+            ? error.message
+            : step === "pin"
+              ? "Не удалось сохранить код. Проверьте доступ к хранилищу."
               : unlocking || step === "upgrade"
-                ? "Не удалось открыть кошелёк. Проверьте пароль."
-                : "Не удалось сохранить кошелёк. Проверьте место на устройстве.",
+                ? "Проверьте код и повторите попытку."
+                : "Проверьте прежний пароль.",
         )
     } finally {
       entropy?.fill(0)
@@ -229,7 +229,7 @@ export function Wallet() {
         phrase={phrase}
         done={() => {
           show("")
-          next("protection")
+          next("pin")
         }}
         back={() => next("backup")}
       />
@@ -239,7 +239,7 @@ export function Wallet() {
       <Portfolio
         addresses={addresses}
         lock={reset}
-        upgrade={() => next("upgrade")}
+        upgrade={supported ? () => next("upgrade") : undefined}
       />
     )
   if (step === "import")
@@ -255,7 +255,7 @@ export function Wallet() {
             )
             e.currentTarget.reset()
             feedback("selection")
-            next("protection")
+            next("pin")
           } catch {
             reject("Проверьте написание и порядок слов.")
           }
@@ -283,120 +283,68 @@ export function Wallet() {
         </section>
       </form>
     )
-  if (step === "protection")
+  const stored = localStorage.getItem(vaultName) ?? ""
+  const legacy =
+    step === "locked" && !usesDevice(stored) && !usesLocalPin(stored)
+  if (legacy)
     return (
-      <section className="setup">
-        <Icon name="face" />
-        <h1>Защитите кошелёк</h1>
-        <p>
-          {supported === false
-            ? "В этом браузере ключи доступа недоступны. Откройте кошелёк в браузере с поддержкой ключей доступа."
-            : "Создайте ключ доступа и код из четырёх цифр. Вход подтверждается через Face ID, отпечаток или код устройства."}
-        </p>
-        {error && <p role="alert">{error}</p>}
-        {supported !== false && (
-          <button
-            className="primary"
-            disabled={busy || !supported}
-            onClick={enroll}
-          >
-            {busy ? "Подтвердите на устройстве" : "Код и ключ доступа"}
-          </button>
-        )}
-        {!addresses && (
-          <button
-            className={supported === false ? "primary" : ""}
-            disabled={busy}
-            onClick={() => next("password")}
-          >
-            Использовать пароль
-          </button>
-        )}
-        <button className="quiet" disabled={busy} onClick={reset}>
-          Отменить
-        </button>
-      </section>
-    )
-  const locked = step === "locked"
-  if (
-    step === "pin" ||
-    (locked && usesDevice(localStorage.getItem(vaultName) ?? ""))
-  )
-    return (
-      <Pad
-        create={!locked}
-        busy={busy}
-        error={error}
-        submit={submit}
-        back={locked ? undefined : () => next("protection")}
-      />
-    )
-  const existing = locked || step === "upgrade"
-  return (
-    <form
-      className="setup"
-      key={step}
-      autoComplete="off"
-      onSubmit={(event) => {
-        event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        const password = String(data.get("password"))
-        if (!existing && password !== data.get("confirm"))
-          return reject("Пароли не совпадают.")
-        event.currentTarget.reset()
-        void submit(password)
-      }}
-    >
-      <section>
-        <Icon name="shield" />
-        <h1>{existing ? "Введите пароль" : "Придумайте пароль"}</h1>
-        {step === "upgrade" && (
+      <form
+        className="setup"
+        autoComplete="off"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const old = String(new FormData(e.currentTarget).get("old"))
+          e.currentTarget.reset()
+          void submit(old)
+        }}
+      >
+        <section>
+          <Icon name="shield" />
+          <h1>Переход на код</h1>
           <p>
-            Подтвердите текущий пароль. Сохраните фразу восстановления перед
-            сменой способа входа.
+            Чтобы сохранить прежний кошелёк, введите старый пароль один раз.
+            Затем задайте четыре цифры.
           </p>
-        )}
-        <input
-          name="password"
-          aria-label="Пароль"
-          placeholder={existing ? "Пароль" : "От 12 символов"}
-          type="password"
-          required
-          autoComplete="off"
-          minLength={12}
-          maxLength={256}
-        />
-        {!existing && (
           <input
-            name="confirm"
-            aria-label="Повторите пароль"
+            name="old"
+            aria-label="Прежний пароль"
             type="password"
-            required
-            placeholder="Повторите пароль"
             autoComplete="off"
+            placeholder="Прежний пароль"
+            required
+            maxLength={256}
           />
-        )}
-        {error && <p role="alert">{error}</p>}
-        <button className="primary" disabled={busy}>
-          {busy
-            ? "Проверяем…"
-            : locked
-              ? "Открыть"
-              : existing
-                ? "Продолжить"
-                : "Зашифровать"}
-        </button>
-        {!locked && (
-          <button
-            type="button"
-            className="quiet"
-            disabled={busy}
-            onClick={() => (existing ? next("open") : next("protection"))}
-          >
-            Назад
+          {error && <p role="alert">{error}</p>}
+          <button disabled={busy} className="primary">
+            Продолжить
           </button>
-        )}
-      </section>
-    </form>
+        </section>
+      </form>
+    )
+  return (
+    <Pad
+      key={step + credential + session}
+      create={step === "pin"}
+      busy={busy}
+      error={error}
+      submit={submit}
+      device={Boolean(credential) || usesDevice(stored)}
+      enroll={step === "pin" && supported && !credential ? enroll : undefined}
+      cancel={
+        step === "upgrade"
+          ? () => next("open")
+          : step === "pin"
+            ? reset
+            : undefined
+      }
+      local={
+        credential
+          ? () => {
+              bind("")
+              fail("")
+            }
+          : undefined
+      }
+    />
   )
 }

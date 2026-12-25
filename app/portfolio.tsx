@@ -92,7 +92,7 @@ export function Portfolio({
 }: {
   addresses: Accounts
   lock: () => void
-  upgrade: () => void
+  upgrade?: () => void
 }) {
   const [asset, select] = useState<Asset>("ETH")
   const [tab, setTab] = useState("Кошелёк")
@@ -186,11 +186,13 @@ export function Portfolio({
           <h1>Настройки</h1>
           {usesDevice(localStorage.getItem(vaultName) ?? "") ? (
             <p>Защита включена · Код и ключ доступа</p>
-          ) : (
+          ) : upgrade ? (
             <button className="deviceOption" onClick={upgrade}>
               <Icon name="face" />
-              Настроить вход по коду
+              Настроить подтверждение устройства
             </button>
+          ) : (
+            <p>Защита включена · Код из 4 цифр</p>
           )}
           <label>
             Валюта баланса
