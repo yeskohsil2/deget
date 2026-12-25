@@ -1,6 +1,7 @@
 import type { Asset } from "./accounts"
 
 const paths = {
+  download: "M12 3v13m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3",
   erase: "M9 5h12v14H9L2 12zM12 9l6 6m0-6-6 6",
   check: "M4 12l5 5L20 6",
   shield: "M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6",

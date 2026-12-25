@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import { test, expect, type Page } from "@playwright/test"
 
 async function enterPin(page: Page, code = "6082") {
@@ -172,6 +173,7 @@ test("merges transfer pages by local day and keeps hashes inside details", async
         time: new Date(
           Date.UTC(2026, 0, cursor ? 2 : 5, 19, 59 - i),
         ).toISOString(),
+        status: true,
         direction: asset === "SOL" ? "out" : "in",
         amount: "1000000000",
       })),
@@ -197,7 +199,19 @@ test("merges transfer pages by local day and keeps hashes inside details", async
   await expect(page.getByText("−1", { exact: true })).toBeVisible()
   await rows.first().click()
   await expect(page.getByText(id)).toBeVisible()
-  await page.getByText("Скопировать хеш").click()
+  await page.getByRole("button", { name: "Скопировать чек" }).click()
+  await expect(page.getByText("Данные скопированы")).toBeVisible()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied).toContain(id)
+  expect(copied).toContain(peer)
+  expect(copied).toContain("Sepolia")
+  expect(copied).toContain("+0.000000001 ETH")
+  const file = page.waitForEvent("download")
+  await page.getByRole("button", { name: "Сохранить в TXT" }).click()
+  const downloaded = await file
+  expect(downloaded.suggestedFilename()).toMatch(/^Degen-ETH-.*\.txt$/)
+  expect(await readFile(await downloaded.path(), "utf8")).toBe(copied)
+  await page.getByRole("button", { name: "Скопировать хеш" }).click()
   await expect(page.getByText("Скопировано")).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(id)
   await expect(page.getByRole("link")).toHaveAttribute(

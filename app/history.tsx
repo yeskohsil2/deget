@@ -52,14 +52,86 @@ function explorer(row: Entry) {
     return "https://testnet.tonviewer.com/transaction/" + hash
   return "https://sepolia.etherscan.io/tx/" + hash
 }
-function Details({ row, close }: { row: Entry; close: () => void }) {
+function Details({
+  row,
+  account,
+  close,
+}: {
+  row: Entry
+  account: string
+  close: () => void
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [message, setMessage] = useState("")
+  const failed = row.status === false
+  const incoming = row.direction === "in"
+  const title = failed
+    ? "Ошибка операции"
+    : row.status === true &&
+        row.direction &&
+        row.amount !== undefined &&
+        row.amount !== "0"
+      ? "Чек перевода"
+      : "Детали операции"
+  const sum = amount(row)
+  const details = [
+    ["Сеть", networks[row.asset]],
+    [
+      "Дата",
+      row.time
+        ? new Date(row.time).toLocaleString("ru-RU", { timeZoneName: "short" })
+        : "Неизвестна",
+    ],
+    ...(row.peer && row.direction
+      ? [
+          ["Отправитель", incoming ? row.peer : account],
+          ["Получатель", incoming ? account : row.peer],
+        ]
+      : [["Адрес кошелька", account]]),
+    ["Хеш", row.id],
+  ]
+  const receipt = [
+    "Degen Wallet · Testnet",
+    title,
+    label(row),
+    sum ? sum + " " + row.asset : row.asset,
+    ...details.map(([name, value]) => name + " — " + value),
+    explorer(row),
+  ].join("\n")
   useEffect(() => {
     dialog.current?.showModal()
   }, [])
+  async function copy(value: string) {
+    try {
+      await navigator.clipboard.writeText(value)
+      setMessage(value === receipt ? "Данные скопированы" : "Скопировано")
+      feedback("success")
+    } catch {
+      setMessage("Не удалось скопировать. Сохраните файл.")
+      feedback("error")
+    }
+  }
+  function save() {
+    const href = URL.createObjectURL(
+      new Blob([receipt], { type: "text/plain;charset=utf-8" }),
+    )
+    try {
+      const link = document.createElement("a")
+      link.href = href
+      link.download =
+        "Degen-" +
+        row.asset +
+        "-" +
+        row.id.replace(/[^a-z0-9]/gi, "").slice(0, 12) +
+        ".txt"
+      link.click()
+      feedback("impact")
+    } finally {
+      window.setTimeout(() => URL.revokeObjectURL(href), 30000)
+    }
+  }
   return (
-    <dialog ref={dialog} onClose={close} aria-label="Детали операции">
+    <dialog className="slip" ref={dialog} onClose={close} aria-label={title}>
       <section>
         <button
           className="close"
@@ -68,32 +140,61 @@ function Details({ row, close }: { row: Entry; close: () => void }) {
         >
           <Icon name="close" />
         </button>
-        <h2>{label(row)}</h2>
-        <b>
-          {amount(row)} {row.asset}
-        </b>
-        <p>
-          {networks[row.asset]}
-          {row.time && " · " + new Date(row.time).toLocaleString("ru-RU")}
-        </p>
-        {row.peer && <code>{row.peer}</code>}
-        <h2>Хеш транзакции</h2>
-        <code>{row.id}</code>
-        <button
-          className="primary"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(row.id)
-              setMessage("Скопировано")
-              feedback("success")
-            } catch {
-              setMessage("Выделите хеш и скопируйте вручную")
-            }
-          }}
+        <h2>{title}</h2>
+        <div
+          className={
+            "stamp" + (failed ? " rejected" : incoming ? " credit" : "")
+          }
         >
-          Скопировать хеш
-        </button>
+          <Icon
+            name={
+              failed
+                ? "close"
+                : incoming
+                  ? "Получить"
+                  : row.direction === "out"
+                    ? "Отправить"
+                    : "История"
+            }
+          />
+        </div>
+        <div>
+          <b className="receiptAmount">
+            {sum} {row.asset}
+          </b>
+          <p>{label(row)} · Testnet</p>
+        </div>
+        <dl>
+          {details.map(([name, value]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>
+                {name === "Хеш" ? (
+                  <button
+                    aria-label="Скопировать хеш"
+                    onClick={() => copy(row.id)}
+                  >
+                    <code>{value}</code>
+                    <Icon name="copy" />
+                  </button>
+                ) : (
+                  value
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
         {message && <p role="status">{message}</p>}
+        <div className="exports">
+          <button className="primary" onClick={() => copy(receipt)}>
+            {title === "Чек перевода"
+              ? "Скопировать чек"
+              : "Скопировать детали"}
+          </button>
+          <button onClick={save} aria-label="Сохранить в TXT">
+            <Icon name="download" />
+          </button>
+        </div>
         <a href={explorer(row)} target="_blank" rel="noreferrer noopener">
           Открыть в обозревателе
         </a>
@@ -285,7 +386,13 @@ export function History({ addresses }: { addresses: Accounts }) {
       <div ref={marker} role="status">
         {busy ? "Загрузка…" : ""}
       </div>
-      {selected && <Details row={selected} close={() => select(undefined)} />}
+      {selected && (
+        <Details
+          account={addresses[selected.asset]}
+          row={selected}
+          close={() => select(undefined)}
+        />
+      )}
     </div>
   )
 }

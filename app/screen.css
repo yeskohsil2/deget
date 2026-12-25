@@ -1208,3 +1208,114 @@ dialog section > h2:first-of-type {
     min-height: 24px;
   }
 }
+.slip {
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+}
+.slip section {
+  gap: 12px;
+}
+.slip .stamp {
+  background: #293d55;
+  color: var(--blue);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  margin: auto;
+  display: grid;
+  place-items: center;
+}
+.slip .credit {
+  color: #43dc9d;
+  background: #36ce911c;
+}
+.slip .rejected {
+  color: #ff9999;
+  background: #ff99991c;
+}
+.slip .stamp .glyph {
+  width: 28px;
+  height: 28px;
+}
+.receiptAmount {
+  font-size: 28px;
+  line-height: 1.16;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+.slip p {
+  font-size: 14px;
+  margin: 4px 0;
+}
+.slip dl {
+  margin: 0;
+  padding: 8px 16px;
+  background: #141d29;
+  border-radius: 16px;
+  text-align: left;
+}
+.slip dl div {
+  padding: 6px 0;
+}
+.slip dl div:nth-child(-n + 2) {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.slip dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.slip dd {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.slip dl div:last-child {
+  margin-top: 4px;
+  border-top: 1px dashed #415268;
+  padding-top: 12px;
+}
+.slip dd button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  text-align: left;
+}
+.slip dd code {
+  font-size: 12px;
+  font-weight: 400;
+}
+.slip dd .glyph {
+  color: var(--blue);
+  width: 20px;
+}
+.exports {
+  display: grid;
+  grid-template-columns: 1fr 56px;
+  gap: 8px;
+}
+.exports button:last-child {
+  background: #2b3d52;
+  border: 0;
+  color: var(--blue);
+}
+.slip a {
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slip[open] .stamp {
+    animation: pop 340ms 110ms var(--spring) backwards;
+  }
+  .slip[open] dl,
+  .slip[open] .exports {
+    animation: arrive 300ms 140ms var(--settle) backwards;
+  }
+}
