@@ -150,3 +150,7 @@ prettier 3.10.3 2026-12-14T03:00:08.820Z git+https://github.com/prettier/prettie
 ## Настройка Telegram
 
 [Main Mini App](https://core.telegram.org/bots/webapps#launching-the-main-mini-app) включается в BotFather. Отдельная локальная команда использует [Bot API 10.5](https://core.telegram.org/bots/api-changelog), [setChatMenuButton](https://core.telegram.org/bots/api#setchatmenubutton) и [MenuButtonWebApp](https://core.telegram.org/bots/api#menubuttonwebapp). По [документации Node.js 24](https://nodejs.org/docs/latest-v24.x/api/cli.html#--env-file-if-existsfile) каждый процесс загружает только свой необязательный файл. Новых зависимостей нет. [Настройка окружения](environment.md) опирается на [инструкцию Transak](https://docs.transak.com/guides/how-to-create-partner-access-token) и [psql](https://www.postgresql.org/docs/current/app-psql.html).
+
+## Тактильный отклик
+
+[Telegram HapticFeedback](https://core.telegram.org/bots/webapps#hapticfeedback) с версии 6.1 через [web_app_trigger_haptic_feedback](https://core.telegram.org/api/web-events#web-app-trigger-haptic-feedback). В событии есть только вид отклика. Для браузеров с поддержкой [Navigator.vibrate](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate) используется короткая вибрация. iOS Safari может её не поддерживать. Пользователь может отключить отклик в настройках.

@@ -1,5 +1,6 @@
 "use client"
 
+import { feedback } from "./bridge"
 import { useEffect, useRef, useState } from "react"
 import { accounts, type Accounts } from "./accounts"
 import { Portfolio } from "./portfolio"
@@ -62,7 +63,7 @@ export function Wallet() {
       try {
         entropy = restore(String(fields.get("words")))
       } catch {
-        return fail("Проверьте слова BIP39 и их порядок.")
+        return fail("Проверьте написание и порядок слов.")
       }
       if (
         step === "verify" &&
@@ -91,6 +92,7 @@ export function Wallet() {
       if (generation !== epoch.current || document.hidden) return
       secret.current?.fill(0)
       secret.current = null
+      feedback("success")
       setAddresses(derived)
       change("open")
     } catch {
@@ -108,24 +110,28 @@ export function Wallet() {
 
   if (step === "start")
     return (
-      <section>
+      <section className="welcome">
         <Artwork />
-        <h1>Ваши ключи у вас</h1>
-        <p>
-          Кошелёк хранится на этом устройстве. Используйте только тестовую
-          фразу.
-        </p>
-        <button
-          className="primary"
-          onClick={() => {
-            secret.current = crypto.getRandomValues(new Uint8Array(16))
-            show(words(secret.current))
-            change("backup")
-          }}
-        >
-          Создать кошелёк
-        </button>
-        <button onClick={() => change("import")}>Восстановить по фразе</button>
+        <div>
+          <h1>Один кошелёк для трёх сетей</h1>
+          <p>Ethereum, Solana и TON. Для тестов используйте отдельную фразу.</p>
+        </div>
+        <div className="welcomeActions">
+          <button
+            className="primary"
+            onClick={() => {
+              feedback("impact")
+              secret.current = crypto.getRandomValues(new Uint8Array(16))
+              show(words(secret.current))
+              change("backup")
+            }}
+          >
+            Создать кошелёк
+          </button>
+          <button onClick={() => change("import")}>
+            Восстановить по фразе
+          </button>
+        </div>
       </section>
     )
   if (step === "backup")
@@ -175,7 +181,7 @@ export function Wallet() {
         </h1>
         {!locked && (
           <label>
-            Тестовая фраза BIP39 на английском
+            Слова на английском через пробел
             <textarea
               name="words"
               required

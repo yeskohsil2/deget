@@ -50,3 +50,29 @@ test("exposes no payment routes without approved staging credentials", async ({
   const session = await request.post("/api/checkout", { data: {} })
   expect(session.status()).toBe(404)
 })
+
+test("sends only haptic parameters to Telegram", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "TelegramWebviewProxy", {
+      value: {
+        postEvent: (name: string, data: string) => {
+          if (name === "web_app_trigger_haptic_feedback")
+            document.body.dataset.haptic = data
+        },
+      },
+    })
+  })
+  await page.goto("/#tgWebAppVersion=8.0")
+  await page.getByText("Создать кошелёк").click()
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-haptic",
+    '{"type":"impact","impact_style":"soft"}',
+  )
+  await page.evaluate(() => {
+    localStorage.setItem("degen.haptics", "off")
+    delete document.body.dataset.haptic
+  })
+  await page.getByText("Отменить").click()
+  await page.getByText("Создать кошелёк").click()
+  await expect(page.locator("body")).not.toHaveAttribute("data-haptic", /.+/)
+})

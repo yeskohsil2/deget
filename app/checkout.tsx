@@ -1,3 +1,4 @@
+import { feedback } from "./bridge"
 import { Icon } from "./icons"
 import { useEffect, useRef, useState } from "react"
 import { z } from "zod"
@@ -95,6 +96,7 @@ export function Checkout({ wallet }: { wallet: string }) {
           <button
             key={side}
             onClick={() => {
+              feedback("impact")
               setDirection(side)
               sheet.current?.showModal()
             }}

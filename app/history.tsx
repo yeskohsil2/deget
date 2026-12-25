@@ -1,3 +1,4 @@
+import { feedback } from "./bridge"
 import { useEffect, useRef, useState } from "react"
 import { formatUnits } from "viem"
 import { z } from "zod"
@@ -84,6 +85,7 @@ function Details({ row, close }: { row: Entry; close: () => void }) {
             try {
               await navigator.clipboard.writeText(row.id)
               setMessage("Скопировано")
+              feedback("success")
             } catch {
               setMessage("Выделите хеш и скопируйте вручную")
             }
@@ -239,7 +241,10 @@ export function History({ addresses }: { addresses: Accounts }) {
             {items.map((item, i) => (
               <button
                 key={item.id + item.asset + i}
-                onClick={() => select(item)}
+                onClick={() => {
+                  feedback("impact")
+                  select(item)
+                }}
               >
                 <Icon
                   name={

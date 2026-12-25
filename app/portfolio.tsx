@@ -1,3 +1,4 @@
+import { feedback, hapticSetting } from "./bridge"
 import { Icon, Token } from "./icons"
 import { History } from "./history"
 import { Checkout } from "./checkout"
@@ -49,6 +50,7 @@ function Receive({
             try {
               await navigator.clipboard.writeText(account)
               setStatus("Адрес скопирован")
+              feedback("success")
             } catch {
               setStatus("Выделите и скопируйте адрес вручную.")
             }
@@ -95,7 +97,19 @@ export function Portfolio({
   const detail = useRef<HTMLDialogElement>(null)
   const start = useRef<number | null>(null)
   const [pull, setPull] = useState(0)
+  const [vibrate, toggle] = useState(
+    () => localStorage.getItem(hapticSetting) !== "off",
+  )
+  const [copied, copy] = useState("")
+  const picker = useRef<HTMLDialogElement>(null)
+  const account = addresses[asset]
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => copy(""), 1800)
+    return () => clearTimeout(timer)
+  }, [copied])
   function navigate(label: string) {
+    if (tab !== label) feedback("selection")
     setTab(label)
     window.scrollTo(0, 0)
   }
@@ -177,7 +191,27 @@ export function Portfolio({
               <option value="$">Доллар США</option>
             </select>
           </label>
-          <button onClick={lock}>Заблокировать</button>
+          <button
+            className="toggle"
+            role="switch"
+            aria-checked={vibrate}
+            onClick={() => {
+              localStorage.setItem(hapticSetting, vibrate ? "off" : "on")
+              toggle(!vibrate)
+              if (!vibrate) feedback("impact")
+            }}
+          >
+            Тактильный отклик
+            <span />
+          </button>
+          <button
+            onClick={() => {
+              feedback("impact")
+              lock()
+            }}
+          >
+            Заблокировать
+          </button>
           <details>
             <summary>Тестовые сети</summary>
             <p>
@@ -225,7 +259,10 @@ export function Portfolio({
             start.current = null
           }}
           onTouchEnd={() => {
-            if (pull >= 72 && !loading && window.scrollY === 0) void refresh()
+            if (pull >= 72 && !loading && window.scrollY === 0) {
+              feedback("impact")
+              void refresh()
+            }
             start.current = null
             setPull(0)
           }}
@@ -233,11 +270,20 @@ export function Portfolio({
           <div className="toolbar">
             <button
               aria-label={hidden ? "Показать баланс" : "Скрыть баланс"}
-              onClick={() => hide(!hidden)}
+              onClick={() => {
+                feedback("selection")
+                hide(!hidden)
+              }}
             >
               <Icon name={hidden ? "hidden" : "eye"} />
             </button>
-            <button className="chip" onClick={() => navigate("Настройки")}>
+            <button
+              className="chip"
+              onClick={() => {
+                feedback("impact")
+                picker.current?.showModal()
+              }}
+            >
               <Icon name="Кошелёк" />
               Degen Wallet
               <Icon name="down" />
@@ -253,12 +299,77 @@ export function Portfolio({
             <p>{pull >= 72 ? "Отпустите для обновления" : "Потяните вниз"}</p>
           )}
           <h1 aria-label="Общий баланс">{hidden ? "••••" : currency + " —"}</h1>
+          <button
+            className="account"
+            aria-label="Скопировать текущий адрес"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(account)
+                copy("Скопировано")
+                feedback("success")
+              } catch {
+                copy("Не удалось скопировать")
+                feedback("error")
+              }
+            }}
+          >
+            <span>
+              {copied ||
+                (hidden
+                  ? "••••••"
+                  : account.slice(0, 6) + "…" + account.slice(-4))}
+            </span>
+            <Icon name="copy" />
+          </button>
+          <dialog ref={picker} aria-label="Сеть и актив">
+            <section>
+              <h2>Сеть и актив</h2>
+              <button
+                className="close"
+                aria-label="Закрыть"
+                onClick={() => picker.current?.close()}
+              >
+                <Icon name="close" />
+              </button>
+              <div className="list">
+                {assets.map((item) => (
+                  <button
+                    key={item}
+                    aria-pressed={asset === item}
+                    onClick={() => {
+                      select(item)
+                      copy("")
+                      feedback("selection")
+                      picker.current?.close()
+                    }}
+                  >
+                    <Token asset={item} />
+                    <span>
+                      {item}
+                      <em>{networks[item]}</em>
+                    </span>
+                    {asset === item && <Icon name="check" />}
+                  </button>
+                ))}
+              </div>
+            </section>
+          </dialog>
           <div className="actions">
-            <button onClick={() => showSend(true)}>
+            <button
+              onClick={() => {
+                feedback("impact")
+                showSend(true)
+              }}
+            >
               <Icon name="Отправить" />
               Отправить
             </button>
-            <button onClick={() => open(true)}>
+            <button
+              onClick={() => {
+                feedback("impact")
+                open(true)
+              }}
+            >
               <Icon name="Получить" />
               Получить
             </button>
@@ -270,9 +381,13 @@ export function Portfolio({
           </div>
           <h2>
             Активы{" "}
-            <span>
+            <button
+              className="scope"
+              onClick={() => picker.current?.showModal()}
+            >
               {networks[asset]} · {asset}
-            </span>
+              <Icon name="down" />
+            </button>
           </h2>
           <div className="list" aria-busy={loading}>
             {assets.map((token) => (
@@ -281,6 +396,8 @@ export function Portfolio({
                 aria-pressed={asset === token}
                 onClick={() => {
                   select(token)
+                  copy("")
+                  feedback("impact")
                   detail.current?.showModal()
                 }}
               >
@@ -294,7 +411,9 @@ export function Portfolio({
                       TON: "Toncoin",
                     }[token]
                   }
-                  <em aria-label="Цена и изменение за 24 часа">—  —</em>
+                  <em aria-label="Цена и изменение за 24 часа">
+                    {networks[token]} · —
+                  </em>
                 </span>
                 <b>
                   <span className="quantity">{amount(token)}</span>
