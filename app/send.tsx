@@ -138,7 +138,7 @@ export function Send({
     )
   }
 
-  async function confirm(password: string, tx: Plan) {
+  async function confirm(password: string, second: string, tx: Plan) {
     await navigator.locks.request(storage, async () => {
       if (localStorage.getItem(storage)) {
         remember(localStorage.getItem(storage))
@@ -147,6 +147,7 @@ export function Send({
       const entropy = await unlock(
         localStorage.getItem(vaultName) ?? "",
         password,
+        second,
       )
       try {
         const details = { from, to: tx.to, value: tx.value }
@@ -305,11 +306,14 @@ export function Send({
             key="confirm"
             onSubmit={(event) => {
               event.preventDefault()
+              const second = String(
+                new FormData(event.currentTarget).get("second") ?? "",
+              )
               const password = String(
                 new FormData(event.currentTarget).get("password"),
               )
               event.currentTarget.reset()
-              void execute(() => confirm(password, plan))
+              void execute(() => confirm(password, second, plan))
             }}
           >
             <p>Получатель</p>

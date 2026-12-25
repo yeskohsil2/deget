@@ -51,17 +51,24 @@ async function material(key: CryptoKey, pin: string) {
   }
 }
 
-export async function sealLocal(entropy: Uint8Array<ArrayBuffer>, pin: string) {
+export async function sealLocal(
+  entropy: Uint8Array<ArrayBuffer>,
+  pin: string,
+  extra = "",
+) {
   const id = crypto.randomUUID()
   const key = await crypto.subtle.generateKey(
     { name: "HMAC", hash: "SHA-256", length: 256 },
     false,
     ["sign"],
   )
-  const encrypted = await seal(entropy, await material(key, pin))
+  const encrypted = await seal(entropy, (await material(key, pin)) + extra)
   await state(id, { key, failures: 0, until: 0 })
   const stored = await state(id)
-  const check = await unseal(encrypted, await material(stored.key, pin))
+  const check = await unseal(
+    encrypted,
+    (await material(stored.key, pin)) + extra,
+  )
   check.fill(0)
   return prefix + id + ":" + encrypted
 }
@@ -71,7 +78,7 @@ export class PinDelay extends Error {
     super("Повторите через " + Math.ceil((until - Date.now()) / 1000) + " с.")
   }
 }
-export async function unlockLocal(record: string, pin: string) {
+export async function unlockLocal(record: string, pin: string, extra = "") {
   const [, id, encrypted] = record.split(":")
   return navigator.locks.request("degen.pin." + id, async () => {
     const current = await state(id)
@@ -83,7 +90,10 @@ export async function unlockLocal(record: string, pin: string) {
     await state(id, { ...current, failures, until })
     let entropy: Uint8Array<ArrayBuffer>
     try {
-      entropy = await unseal(encrypted, await material(current.key, pin))
+      entropy = await unseal(
+        encrypted,
+        (await material(current.key, pin)) + extra,
+      )
     } catch {
       if (until > Date.now()) throw new PinDelay(until)
       throw new Error("Invalid PIN")

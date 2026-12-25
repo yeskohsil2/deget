@@ -1,3 +1,4 @@
+import { factor } from "./factor.ts"
 import { markets, checkout, startCheckout } from "./checkout.ts"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Pool } from "pg"
@@ -5,6 +6,34 @@ import { server } from "./server.ts"
 import { verifiedOrder, settle } from "./fiat.ts"
 
 const api = server()
+const master = process.env.TOTP_MASTER_KEY
+if (master) {
+  if (!process.env.DATABASE_URL || !/^[0-9a-f]{64}$/i.test(master))
+    throw new Error("Invalid TOTP configuration")
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 5,
+    connectionTimeoutMillis: 5000,
+  })
+  const db = drizzle({ client: pool })
+  const key = Buffer.from(master, "hex")
+  api.addHook("onClose", async () => {
+    key.fill(0)
+    await pool.end()
+  })
+  api.post("/api/factor", { bodyLimit: 256 }, async (req, reply) => {
+    reply.header("Cache-Control", "no-store")
+    if (!req.headers["content-type"]?.startsWith("application/json"))
+      return reply.code(415).send()
+    try {
+      const response = await factor(db, key, req.body)
+      if (!response) return reply.code(403).send()
+      return response
+    } catch {
+      return reply.code(503).send()
+    }
+  })
+}
 const token = process.env.TRANSAK_STAGING_ACCESS_TOKEN
 if (token) {
   const connectionString = process.env.DATABASE_URL

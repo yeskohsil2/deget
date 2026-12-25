@@ -1480,3 +1480,49 @@ nav button:not([aria-current]) .motion::before,
     animation: none;
   }
 }
+.security > .motion {
+  height: 60px;
+  width: 60px;
+}
+.security form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.security code {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.security canvas {
+  margin: auto;
+  border-radius: 18px;
+}
+.meter {
+  display: flex;
+  gap: 6px;
+  --tone: #344457;
+}
+.meter i {
+  flex: 1;
+  background: #344457;
+  border-radius: 8px;
+  height: 5px;
+  transition: background 0.24s;
+}
+.meter[data-level="1"] {
+  --tone: #ff737b;
+}
+.meter[data-level="2"] {
+  --tone: #ffca52;
+}
+.meter[data-level="3"] {
+  --tone: #46d99c;
+}
+.meter i:first-child,
+.meter[data-level="2"] i:nth-child(2),
+.meter[data-level="3"] i {
+  background: var(--tone);
+}
+.security form:has([data-level="1"]) small {
+  color: #ff737b;
+}

@@ -1,3 +1,4 @@
+import { protection, extraKey } from "./factor"
 import { usesLocalPin, unlockLocal } from "./local-pin"
 import { seal, unseal } from "./vault"
 
@@ -81,15 +82,18 @@ export async function sealDevice(
   entropy: Uint8Array<ArrayBuffer>,
   id: string,
   pin: string,
+  extra = "",
 ) {
   const key = await deviceSecret(id, pin)
-  return prefix + id + ":" + (await seal(entropy, key))
+  return prefix + id + ":" + (await seal(entropy, key + extra))
 }
 
-export async function unlock(record: string, input: string) {
-  if (usesLocalPin(record)) return unlockLocal(record, input)
+export async function unlock(record: string, input: string, second = "") {
+  const extra = await extraKey(protection(record), second)
+  if (usesLocalPin(record)) return unlockLocal(record, input, extra)
   if (!usesDevice(record)) return unseal(record, input)
   const fields = record.split(":")
-  if (fields.length !== 3) throw new Error("Invalid record")
-  return unseal(fields[2], await deviceSecret(fields[1], input))
+  if (fields.length !== 3 && fields.length !== 4)
+    throw new Error("Invalid record")
+  return unseal(fields[2], (await deviceSecret(fields[1], input)) + extra)
 }

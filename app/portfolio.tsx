@@ -1,3 +1,4 @@
+import { Security } from "./security"
 import { usesDevice } from "./device"
 import { vaultName } from "./vault"
 import { feedback, hapticSetting } from "./bridge"
@@ -192,6 +193,7 @@ export function Portfolio({
       ) : tab === "Настройки" ? (
         <section className="settings">
           <h1>Настройки</h1>
+          <Security lock={lock} />
           {usesDevice(localStorage.getItem(vaultName) ?? "") ? (
             <p>Защита включена · Код и ключ доступа</p>
           ) : upgrade ? (

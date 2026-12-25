@@ -58,12 +58,18 @@ export function Swap({ from, pending }: { from: string; pending: () => void }) {
     }
   }
 
-  async function confirm(password: string, order: Quote, plan: GasPlan) {
+  async function confirm(
+    password: string,
+    second: string,
+    order: Quote,
+    plan: GasPlan,
+  ) {
     await navigator.locks.request(key, async () => {
       if (localStorage.getItem(key)) return pending()
       const entropy = await unlock(
         localStorage.getItem(vaultName) ?? "",
         password,
+        second,
       )
       try {
         const latest = gasPlan.parse(await post("swap", { order, plan }))
@@ -220,11 +226,14 @@ export function Swap({ from, pending }: { from: string; pending: () => void }) {
             <form
               onSubmit={(event) => {
                 event.preventDefault()
+                const second = String(
+                  new FormData(event.currentTarget).get("second") ?? "",
+                )
                 const password = String(
                   new FormData(event.currentTarget).get("password"),
                 )
                 event.currentTarget.reset()
-                void run(() => confirm(password, order, plan))
+                void run(() => confirm(password, second, order, plan))
               }}
             >
               <AccessInput />

@@ -1,5 +1,7 @@
 "use client"
 
+import { SecondInput } from "./access-input"
+import { protection } from "./factor"
 import { usesLocalPin, sealLocal, PinDelay } from "./local-pin"
 import { Pad } from "./pad"
 import { VerifyWords } from "./verify-words"
@@ -26,6 +28,7 @@ export function Wallet() {
   const [step, change] = useState<Step>(() =>
     localStorage.getItem(vaultName) === null ? "start" : "locked",
   )
+  const [held, hold] = useState("")
   const [created, celebrate] = useState(false)
   const [addresses, setAddresses] = useState<Accounts>()
   const [error, fail] = useState("")
@@ -54,6 +57,7 @@ export function Wallet() {
   }, [])
 
   function reset() {
+    hold("")
     setAddresses(undefined)
     epoch.current++
     renew((value) => value + 1)
@@ -110,7 +114,7 @@ export function Wallet() {
       if (generation === epoch.current) wait(false)
     }
   }
-  async function submit(input: string) {
+  async function submit(input: string, second = "") {
     if (busy) return
     const generation = epoch.current
     const original = localStorage.getItem(vaultName) ?? ""
@@ -131,7 +135,7 @@ export function Wallet() {
         return
       }
       entropy = unlocking
-        ? await unlock(stored ?? "", input)
+        ? await unlock(stored ?? "", input, second)
         : secret.current?.slice()
       if (!entropy || generation !== epoch.current || document.hidden) return
       const derived = await accounts(entropy)
@@ -245,7 +249,11 @@ export function Wallet() {
         created={created}
         addresses={addresses}
         lock={reset}
-        upgrade={supported ? () => next("upgrade") : undefined}
+        upgrade={
+          supported && !protection(localStorage.getItem(vaultName) ?? "")
+            ? () => next("upgrade")
+            : undefined
+        }
       />
     )
   if (step === "import")
@@ -327,13 +335,52 @@ export function Wallet() {
         </section>
       </form>
     )
+  const method = step === "locked" ? protection(stored) : ""
+  if (method && held)
+    return (
+      <form
+        className="setup"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const value = String(new FormData(e.currentTarget).get("second"))
+          e.currentTarget.reset()
+          void submit(held, value)
+        }}
+      >
+        <section>
+          <Icon name="shield" />
+          <h1>
+            {method === "password" ? "Введите пароль" : "Подтвердите вход"}
+          </h1>
+          {method !== "password" && (
+            <p>
+              Введите новый код из приложения. Каждый код действует один раз.
+            </p>
+          )}
+          <SecondInput method={method} />
+          {error && (
+            <p role="alert">
+              {method === "password"
+                ? "Проверьте код и пароль."
+                : "Проверьте PIN и подключение. Дождитесь нового кода."}
+            </p>
+          )}
+          <button className="primary" disabled={busy}>
+            {busy ? "Проверяем…" : "Открыть"}
+          </button>
+          <button type="button" disabled={busy} onClick={reset}>
+            Ввести PIN заново
+          </button>
+        </section>
+      </form>
+    )
   return (
     <Pad
       key={step + credential + session}
       create={step === "pin"}
       busy={busy}
       error={error}
-      submit={submit}
+      submit={method ? hold : submit}
       device={Boolean(credential) || usesDevice(stored)}
       enroll={step === "pin" && supported && !credential ? enroll : undefined}
       cancel={

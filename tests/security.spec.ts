@@ -1,0 +1,40 @@
+import { test, expect } from "@playwright/test"
+test("protects local keys with PIN plus password", async ({ page }) => {
+  test.setTimeout(90000)
+  await page.goto("/")
+  await page.getByText("Восстановить по фразе").click()
+  await page.locator("textarea").fill("abandon ".repeat(11) + "about")
+  await page.getByText("Продолжить").click()
+  async function pin() {
+    for (const digit of "6082")
+      await page.getByRole("button", { name: digit, exact: true }).click()
+  }
+  await pin()
+  await pin()
+  await page.getByText("Настройки", { exact: true }).click()
+  await page.getByText("Дополнительная защита", { exact: true }).click()
+  await page.getByRole("button", { name: "Пароль", exact: true }).click()
+  const field = page.getByLabel("Новый пароль")
+  await field.fill("12345678")
+  await expect(page.getByText("Пароль слишком лёгкий")).toBeVisible()
+  await expect(page.getByText("Включить и заблокировать")).toBeDisabled()
+  await field.fill("холодный берег")
+  await expect(page.getByText("Средний")).toBeVisible()
+  const phrase = "вечерний берег в апреле"
+  await field.fill(phrase)
+  await expect(page.getByText("Идеальный")).toBeVisible()
+  await page.getByLabel("Повторите пароль").fill(phrase)
+  await page.getByLabel("Код из 4 цифр").fill("6082")
+  await page.getByText("Включить и заблокировать").click()
+  await expect(page.getByText("Введите код", { exact: true })).toBeVisible({
+    timeout: 30000,
+  })
+  await page.reload()
+  await pin()
+  await page.getByLabel("Дополнительный пароль").fill("неверный пароль")
+  await page.getByText("Открыть", { exact: true }).click()
+  await expect(page.getByRole("alert")).toBeVisible({ timeout: 15000 })
+  await page.getByLabel("Дополнительный пароль").fill(phrase)
+  await page.getByText("Открыть", { exact: true }).click()
+  await expect(page.locator("nav")).toBeVisible({ timeout: 15000 })
+})
