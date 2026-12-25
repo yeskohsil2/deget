@@ -201,25 +201,6 @@ code {
     }
   }
 }
-nav {
-  margin-top: auto;
-  display: flex;
-  background: #10151e;
-  position: sticky;
-  bottom: 0;
-
-  padding-bottom: env(safe-area-inset-bottom);
-}
-nav button {
-  background: none;
-  border: none;
-  font-size: 12px;
-  padding: 10px;
-  color: #a7b4c5;
-}
-nav [aria-current] {
-  color: #54a7ff;
-}
 details {
   background: #1c2532;
   border-radius: 20px;
@@ -231,7 +212,10 @@ section form {
   gap: 8px;
 }
 main:has(nav) {
-  padding-bottom: 0;
+  padding-bottom: calc(100px + env(safe-area-inset-bottom));
+}
+html:has(nav) {
+  scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom));
 }
 .artwork {
   height: min(32dvh, 278px);
@@ -427,17 +411,108 @@ em {
   letter-spacing: 0;
 }
 nav {
-  margin-inline: -16px;
-  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
-  z-index: 1;
+  position: fixed;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  width: min(calc(100% - 24px), 456px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 48px;
+  padding: 5px;
+  background: #222c39;
+  box-shadow:
+    inset 0 1px 1px #ffffff47,
+    inset 0 -1px 1px #ffffff21,
+    inset 0 0 0 1px #ffffff0d,
+    0 8px 24px #0005;
+}
+@supports (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  nav {
+    background:
+      linear-gradient(155deg, #ffffff13, transparent 32% 68%, #ffffff09),
+      #202936ad;
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+  }
+}
+nav::before {
+  content: "";
+  position: absolute;
+  inset: 5px auto 5px 5px;
+  width: calc((100% - 10px) / 5);
+  border-radius: inherit;
+  background: linear-gradient(155deg, #ffffff29, #ffffff14);
+  box-shadow:
+    inset 0 1px 1px #ffffff2b,
+    inset 0 -1px 1px #ffffff12;
+  pointer-events: none;
+}
+nav:has(button:nth-child(2)[aria-current])::before {
+  transform: translateX(100%);
+}
+nav:has(button:nth-child(3)[aria-current])::before {
+  transform: translateX(200%);
+}
+nav:has(button:nth-child(4)[aria-current])::before {
+  transform: translateX(300%);
+}
+nav:has(button:nth-child(5)[aria-current])::before {
+  transform: translateX(400%);
 }
 nav button {
+  position: relative;
+  min-height: 56px;
   padding: 4px 0;
-  font-size: 11px;
+  color: #e3e9f2;
+  font-size: clamp(10px, 2.8vw, 12px);
+  letter-spacing: -0.025em;
   font-weight: 550;
+  border: 0;
+  background: transparent;
+  border-radius: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+nav button:focus-visible {
+  outline-offset: -2px;
 }
 nav .glyph {
-  margin-bottom: 4px;
+  margin-bottom: 3px;
+}
+nav [aria-current] {
+  color: #71bcff;
+}
+nav [aria-current] .glyph {
+  stroke-width: 2.2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  nav::before {
+    transition: transform 320ms cubic-bezier(0.22, 1.16, 0.35, 1);
+  }
+  nav button {
+    transition:
+      color 160ms,
+      transform 120ms;
+  }
+  nav button:active {
+    transform: scale(0.93);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  nav {
+    background: #1c2532;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  nav::before {
+    background: #293647;
+  }
+  nav [aria-current] {
+    color: #91caff;
+  }
 }
 .feed,
 .settings {

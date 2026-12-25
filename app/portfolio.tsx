@@ -354,7 +354,7 @@ export function Portfolio({
           )}
         </article>
       )}
-      <nav>
+      <nav aria-label="Основные разделы">
         {(["Кошелёк", "История", "Адреса", "Обмен", "Настройки"] as const).map(
           (label) => (
             <button
