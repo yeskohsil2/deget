@@ -1,3 +1,4 @@
+import { swap } from "./swap.ts"
 import { tonTransfer } from "./ton.ts"
 import { solTransfer } from "./sol.ts"
 import { transfer } from "./transfer.ts"
@@ -21,7 +22,7 @@ export function server() {
     }
   })
   }
-  for(const [path,handler] of [["transfer",transfer],["sol",solTransfer],["ton",tonTransfer]] as const){
+  for(const [path,handler] of [["transfer",transfer],["sol",solTransfer],["ton",tonTransfer],["swap",swap]] as const){
   api.post("/api/"+path,{bodyLimit:3000},async (request,reply)=>{
     reply.header("Cache-Control","no-store")
     try {

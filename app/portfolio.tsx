@@ -1,3 +1,4 @@
+import { Swap } from "./swap"
 import { Send } from "./send"
 import { Contacts,History } from "./records"
 import { useEffect,useRef,useState } from "react"
@@ -76,7 +77,7 @@ export function Portfolio({addresses,lock}:{addresses:Accounts,lock:()=>void}){
     return loading?"…":value===undefined?"—":formatUnits(value,token==="ETH"?18:9)
   }
   return <>
-    {tab==="История"?<History asset={asset} account={addresses[asset]}/>:tab==="Адреса"?<Contacts/>:<article>
+    {tab==="Обмен"?<Swap from={addresses.ETH} pending={()=>{select("ETH");navigate("Кошелёк");showSend(true)}}/>:tab==="История"?<History asset={asset} account={addresses[asset]}/>:tab==="Адреса"?<Contacts/>:<article>
     <p>{networks[asset]}</p>
     <h1>{amount(asset)} {asset}</h1>
     <div className="actions">
@@ -102,7 +103,7 @@ export function Portfolio({addresses,lock}:{addresses:Accounts,lock:()=>void}){
     {send && <Send tonPublic={addresses.tonPublic} asset={asset} from={addresses[asset]} close={()=>showSend(false)}/> }
     {receive && <Receive asset={asset} account={addresses[asset]} close={()=>open(false)}/>}
   </article>}
-    <nav>{["Кошелёк","История","Адреса"].map((label,index)=><button key={label} aria-current={tab===label?"page":undefined} onClick={()=>navigate(label)}>
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d={["M3 7h18v13H3V7l14-4v4m4 5h-6v4h6","M3 12a9 9 0 1 0 3-6L3 9m0-5v5h5m4-2v6l4 2","M5 3h15v18H5zM3 7h3m-3 5h3m-3 5h3m5-7a2 2 0 1 0 4 0a2 2 0 1 0-4 0m-2 7q4-6 8 0"][index]}/></svg>{label}</button>)}</nav>
+    <nav>{["Кошелёк","История","Адреса","Обмен"].map((label,index)=><button key={label} aria-current={tab===label?"page":undefined} onClick={()=>navigate(label)}>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d={["M3 7h18v13H3V7l14-4v4m4 5h-6v4h6","M3 12a9 9 0 1 0 3-6L3 9m0-5v5h5m4-2v6l4 2","M5 3h15v18H5zM3 7h3m-3 5h3m-3 5h3m5-7a2 2 0 1 0 4 0a2 2 0 1 0-4 0m-2 7q4-6 8 0","M3 7h18l-5-5m5 15H3l5 5"][index]}/></svg>{label}</button>)}</nav>
   </>
 }

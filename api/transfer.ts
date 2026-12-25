@@ -1,3 +1,4 @@
+import { router,usdc } from "../shared/swap.ts"
 import { createWalletClient,http,isAddress,isHex,parseTransaction } from "viem"
 import { sepolia } from "viem/chains"
 import { z } from "zod"
@@ -20,7 +21,7 @@ export async function transfer(input:unknown){
     const raw=input.raw
     if(!isHex(raw)) throw new Error("Invalid bytes")
     const tx=parseTransaction(raw)
-    if(tx.chainId!==sepolia.id || tx.type!=="legacy" || tx.gas!==21000n || !tx.to || !tx.value || (tx.data && tx.data!=="0x")) throw new Error("Invalid transfer")
+    if(tx.chainId!==sepolia.id || tx.type!=="legacy" || !tx.to || !(tx.gas===21000n && tx.value && !tx.data || tx.gas && tx.gas<=600000n && (tx.to.toLowerCase()===router.toLowerCase() || tx.to.toLowerCase()===usdc.toLowerCase()) && tx.data)) throw new Error("Invalid transfer")
     return {hash:await sender.sendRawTransaction({serializedTransaction:raw})}
   }
   const {from,to,value,gasPrice}=request.parse(input)

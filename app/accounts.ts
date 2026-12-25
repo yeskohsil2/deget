@@ -1,3 +1,4 @@
+import {router,usdc} from "../shared/swap"
 import {tonMessage,type TonPlan} from "../shared/ton"
 import { HDKey } from "@scure/bip32"
 import { mnemonicToSeedWebcrypto } from "@scure/bip39"
@@ -47,14 +48,14 @@ function withEvmKey<T>(root:HDKey,action:(key:Uint8Array)=>T){
   }
 }
 
-export async function signTransfer(entropy:Uint8Array,from:string,to:`0x${string}`,value:bigint,gasPrice:bigint,nonce:number){
+export async function signTransfer(entropy:Uint8Array,from:string,to:`0x${string}`,value:bigint,gasPrice:bigint,nonce:number,gas=21000n,data?:Hex){
   const seed=await mnemonicToSeedWebcrypto(words(entropy))
   const root=HDKey.fromMasterSeed(seed)
   try {
     const raw=await withEvmKey(root,key=>{
       const signer=privateKeyToAccount(toHex(key))
       if(signer.address!==from) throw new Error("Wrong account")
-      return signer.signTransaction({type:"legacy",chainId:11155111,to,value,gas:21000n,gasPrice,nonce})
+      return signer.signTransaction({type:"legacy",chainId:11155111,to,value,gas,gasPrice,nonce,data})
     })
     if(!legacyTransfer(raw)) throw new Error("Invalid signed transfer")
     return raw
@@ -66,7 +67,7 @@ export async function signTransfer(entropy:Uint8Array,from:string,to:`0x${string
 
 export function legacyTransfer(raw:Hex):raw is TransactionSerializedLegacy{
   const tx=parseTransaction(raw)
-  return tx.chainId===11155111 && tx.type==="legacy" && tx.gas===21000n && Boolean(tx.to && tx.r && tx.s && tx.value) && !tx.data
+  return tx.chainId===11155111 && tx.type==="legacy" && Boolean(tx.to && tx.r && tx.s && (tx.gas===21000n && tx.value && !tx.data || tx.gas && tx.gas<=600000n && (tx.to.toLowerCase()===router.toLowerCase() || tx.to.toLowerCase()===usdc.toLowerCase()) && tx.data))
 }
 
 export async function signTon(entropy:Uint8Array,tonPublic:string,plan:TonPlan){

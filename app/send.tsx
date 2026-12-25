@@ -119,7 +119,7 @@ export function Send({asset,from,tonPublic,close}:{asset:Currency,from:string,to
     if(receipt.status==="pending") return message("Сеть ещё не подтвердила перевод.")
     if(localStorage.getItem(storage)===raw) localStorage.removeItem(storage)
     remember(null)
-    message(receipt.status==="success"?"Перевод включён в блок.":"Перевод отклонён сетью. Газ списан.")
+    message(receipt.status==="success"?"Операция включена в блок.":"Операция отклонена сетью. Газ списан.")
   }
 
   function pendingHash(){
@@ -134,7 +134,7 @@ export function Send({asset,from,tonPublic,close}:{asset:Currency,from:string,to
     <button className="close" aria-label="Закрыть" onClick={()=>ref.current?.close()}>×</button>
     <h2>{asset==="ETH"?"ETH · Sepolia":asset==="SOL"?"SOL · Devnet":"TON · Testnet"}</h2>
     {pending ? pendingHash()?<>
-      <p>Подписанный перевод · хеш</p><code>{pendingHash()}</code>
+      <p>Подписанная операция · хеш</p><code>{pendingHash()}</code>
       <button disabled={busy} onClick={()=>execute(()=>check(pending))}>Проверить статус</button>
       <button disabled={busy} onClick={()=>execute(async()=>{
         if(asset==="ETH" && (!isHex(pending) || !legacyTransfer(pending) || await recoverTransactionAddress({serializedTransaction:pending})!==from)) throw new Error("Invalid record")
