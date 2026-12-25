@@ -1,3 +1,4 @@
+import { transfer } from "./transfer.ts"
 import { history } from "./history.ts"
 import { balance } from "./balance.ts"
 import Fastify from "fastify"
@@ -18,5 +19,13 @@ export function server() {
     }
   })
   }
+  api.post("/api/transfer",{bodyLimit:1024},async (request,reply)=>{
+    reply.header("Cache-Control","no-store")
+    try {
+      return await transfer(request.body)
+    } catch {
+      return reply.code(422).send()
+    }
+  })
   return api
 }

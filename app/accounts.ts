@@ -1,8 +1,8 @@
 import { HDKey } from "@scure/bip32"
 import { mnemonicToSeedWebcrypto } from "@scure/bip39"
 import { secp256k1 } from "@noble/curves/secp256k1.js"
-import { publicKeyToAddress } from "viem/accounts"
-import { toHex } from "viem"
+import { privateKeyToAccount, publicKeyToAddress } from "viem/accounts"
+import { toHex,parseTransaction,type Hex,type TransactionSerializedLegacy } from "viem"
 import { createKeyPairSignerFromPrivateKeyBytes } from "@solana/kit"
 import { Buffer } from "buffer"
 import { deriveEd25519Path,keyPairFromSeed } from "@ton/crypto"
@@ -18,12 +18,7 @@ export async function accounts(entropy:Uint8Array):Promise<Accounts>{
   const seed = await mnemonicToSeedWebcrypto(words(entropy))
   const root = HDKey.fromMasterSeed(seed)
   try {
-    const child = root.derive("m/44'/60'/0'/0/0")
-    const key = child.privateKey
-    child.wipePrivateData()
-    if(!key) throw new Error("Missing account")
-    const eth = publicKeyToAddress(toHex(secp256k1.getPublicKey(key,false)))
-    key.fill(0)
+    const eth=withEvmKey(root,key=>publicKeyToAddress(toHex(secp256k1.getPublicKey(key,false))))
     const solKey = await deriveEd25519Path(Buffer.from(seed.buffer),[44,501,0,0])
     const sol = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(solKey))
     solKey.fill(0)
@@ -37,4 +32,38 @@ export async function accounts(entropy:Uint8Array):Promise<Accounts>{
     root.wipePrivateData()
     seed.fill(0)
   }
+}
+
+function withEvmKey<T>(root:HDKey,action:(key:Uint8Array)=>T){
+  const child=root.derive("m/44'/60'/0'/0/0")
+  const key=child.privateKey
+  child.wipePrivateData()
+  if(!key) throw new Error("Missing account")
+  try {
+    return action(key)
+  } finally {
+    key.fill(0)
+  }
+}
+
+export async function signTransfer(entropy:Uint8Array,from:string,to:`0x${string}`,value:bigint,gasPrice:bigint,nonce:number){
+  const seed=await mnemonicToSeedWebcrypto(words(entropy))
+  const root=HDKey.fromMasterSeed(seed)
+  try {
+    const raw=await withEvmKey(root,key=>{
+      const signer=privateKeyToAccount(toHex(key))
+      if(signer.address!==from) throw new Error("Wrong account")
+      return signer.signTransaction({type:"legacy",chainId:11155111,to,value,gas:21000n,gasPrice,nonce})
+    })
+    if(!legacyTransfer(raw)) throw new Error("Invalid signed transfer")
+    return raw
+  } finally {
+    root.wipePrivateData()
+    seed.fill(0)
+  }
+}
+
+export function legacyTransfer(raw:Hex):raw is TransactionSerializedLegacy{
+  const tx=parseTransaction(raw)
+  return tx.chainId===11155111 && tx.type==="legacy" && tx.gas===21000n && Boolean(tx.to && tx.r && tx.s && tx.value) && !tx.data
 }

@@ -61,3 +61,17 @@ test("stores and removes a validated contact",async ({page})=>{
   await page.getByText("Удалить").click()
   await expect(page.getByText("Нет сохранённых адресов")).toBeVisible()
 })
+
+test("rejects an invalid recipient before simulation",async ({page})=>{
+  const password=crypto.randomUUID()
+  await page.goto("/")
+  await page.getByText("Восстановить по фразе").click()
+  await page.locator("textarea").fill("abandon ".repeat(11)+"about")
+  for(const input of await page.locator("input").all()) await input.fill(password)
+  await page.getByText("Зашифровать").click()
+  await page.getByText("Отправить",{exact:true}).click()
+  await page.getByLabel("Получатель").fill("0x0")
+  await page.getByLabel("Сумма").fill("1")
+  await page.getByText("Симулировать").click()
+  await expect(page.getByRole("status")).toContainText("Проверьте адрес")
+})

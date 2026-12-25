@@ -53,3 +53,4 @@ nav [aria-current]{color:#54a7ff}
 .record,details{background:#1c2532;border-radius:18px;padding:12px;overflow-wrap:anywhere}
 section form{display:grid;gap:8px}
 main:has(nav){padding-bottom:0}
+@media(max-width:390px){.actions button{font-size:11px;padding:1px}.actions{flex-wrap:wrap;gap:8px 2px}}
