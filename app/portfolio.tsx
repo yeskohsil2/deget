@@ -80,7 +80,7 @@ export function Portfolio({addresses,lock}:{addresses:Accounts,lock:()=>void}){
     <p>{networks[asset]}</p>
     <h1>{amount(asset)} {asset}</h1>
     <div className="actions">
-      {asset!=="TON" && <button onClick={()=>showSend(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg>Отправить</button>}
+      {<button onClick={()=>showSend(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg>Отправить</button>}
       <button onClick={()=>open(true)}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>Получить
       </button>
@@ -99,7 +99,7 @@ export function Portfolio({addresses,lock}:{addresses:Accounts,lock:()=>void}){
     )}</div>
     {failed && <p role="alert">Не все сети ответили. Повторите обновление.</p>}
     <p>{loading?"Получаем балансы…":"При обновлении публичные адреса передаются узлам тестовых сетей через сервер кошелька."}</p>
-    {send && asset!=="TON" && <Send asset={asset} from={addresses[asset]} close={()=>showSend(false)}/> }
+    {send && <Send tonPublic={addresses.tonPublic} asset={asset} from={addresses[asset]} close={()=>showSend(false)}/> }
     {receive && <Receive asset={asset} account={addresses[asset]} close={()=>open(false)}/>}
   </article>}
     <nav>{["Кошелёк","История","Адреса"].map((label,index)=><button key={label} aria-current={tab===label?"page":undefined} onClick={()=>navigate(label)}>

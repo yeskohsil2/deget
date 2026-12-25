@@ -1,6 +1,10 @@
 import { useEffect,useRef,useState } from "react"
 import { formatUnits,isAddress,isHex,keccak256,parseUnits,recoverTransactionAddress,type Hex } from "viem"
 import { z } from "zod"
+import { Buffer } from "buffer"
+import { Cell } from "@ton/core"
+import { tonMessage,type TonPlan } from "../shared/ton"
+import { signTon } from "./accounts"
 import { signSol } from "./sol"
 import { getBase64Encoder,getTransactionDecoder,getSignatureFromTransaction } from "@solana/kit"
 import { signTransfer,legacyTransfer } from "./accounts"
@@ -11,29 +15,31 @@ const simulation=z.object({gasPrice:z.string().regex(/^[1-9]\d{0,20}$/),nonce:z.
 const solSimulation=z.object({recent:z.string(),height:z.string(),fee:z.string().regex(/^\d+$/),data:z.string()})
 type Plan={value:string,expires:number,fee:bigint}&(
   {asset:"ETH",to:Hex,evm:z.infer<typeof simulation>}|
-  {asset:"SOL",to:string,sol:z.infer<typeof solSimulation>}
+  {asset:"SOL",to:string,sol:z.infer<typeof solSimulation>}|
+  {asset:"TON",to:string,ton:TonPlan}
 )
 type Payment={hash:string,raw:string}
-type Currency="ETH"|"SOL"
+type Currency="ETH"|"SOL"|"TON"
 
 function identify(raw:string,asset:Currency){
   if(asset==="ETH"){
     if(!isHex(raw)||!legacyTransfer(raw)) throw new Error("Invalid transfer")
     return keccak256(raw)
   }
+  if(asset==="TON") return Cell.fromBase64(raw).hash().toString("base64")
   return getSignatureFromTransaction(getTransactionDecoder().decode(getBase64Encoder().encode(raw)))
 }
 
 async function rpc(asset:Currency,data:Record<string,string>){
-  const response=await fetch(asset==="ETH"?"/api/transfer":"/api/sol",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),signal:AbortSignal.timeout(20000)})
+  const response=await fetch(asset==="ETH"?"/api/transfer":asset==="SOL"?"/api/sol":"/api/ton",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),signal:AbortSignal.timeout(20000)})
   if(!response.ok) throw new Error("Transfer unavailable")
   const result:unknown=await response.json()
   return result
 }
 
-export function Send({asset,from,close}:{asset:Currency,from:string,close:()=>void}){
+export function Send({asset,from,tonPublic,close}:{asset:Currency,from:string,tonPublic:string,close:()=>void}){
   const ref=useRef<HTMLDialogElement>(null)
-  const storage=(asset==="ETH"?"sepolia.pending.":"devnet.pending.")+from
+  const storage=(asset==="ETH"?"sepolia.pending.":asset==="SOL"?"devnet.pending.":"ton.testnet.pending.")+from
   const decimals=asset==="ETH"?18:9
   const request=(data:Record<string,string>)=>rpc(asset,data)
   const [plan,review]=useState<Plan>()
@@ -61,6 +67,12 @@ export function Send({asset,from,close}:{asset:Currency,from:string,close:()=>vo
     message("Отправлено в сеть. Ожидается подтверждение.")
   }
 
+  async function tonFee(plan:TonPlan){
+    const {raw}=await tonMessage(Buffer.from(tonPublic,"hex"),plan)
+    const result=await request({boc:raw,to:plan.to,value:plan.value})
+    return BigInt(z.object({fee:z.string().regex(/^\d+$/)}).parse(result).fee)
+  }
+
   async function confirm(password:string,tx:Plan){
     await navigator.locks.request(storage,async()=>{
       if(localStorage.getItem(storage)){
@@ -77,11 +89,14 @@ export function Send({asset,from,close}:{asset:Currency,from:string,close:()=>vo
           if(!ref.current?.open || document.hidden || Date.now()>tx.expires) return expire()
           const raw=await signTransfer(entropy,from,tx.to,BigInt(tx.value),BigInt(tx.evm.gasPrice),tx.evm.nonce)
           signed={raw,hash:keccak256(raw)}
-        } else {
+        } else if(tx.asset==="SOL"){
           const current=solSimulation.parse(await request({...details,recent:tx.sol.recent,height:tx.sol.height}))
           if(current.data!==tx.sol.data || current.fee!==tx.sol.fee) return expire()
           if(!ref.current?.open || document.hidden || Date.now()>tx.expires) return expire()
           signed=await signSol(entropy,from,{...details,...tx.sol})
+        } else {
+          if(await tonFee(tx.ton)>tx.fee || !ref.current?.open || document.hidden || Date.now()>tx.expires) return expire()
+          signed=await signTon(entropy,tonPublic,tx.ton)
         }
         if(!ref.current?.open || document.hidden) return
         localStorage.setItem(storage,signed.raw)
@@ -117,7 +132,7 @@ export function Send({asset,from,close}:{asset:Currency,from:string,close:()=>vo
 
   return <dialog ref={ref} onClose={close} aria-label={"Отправить "+asset}><section>
     <button className="close" aria-label="Закрыть" onClick={()=>ref.current?.close()}>×</button>
-    <h2>{asset==="ETH"?"ETH · Sepolia":"SOL · Devnet"}</h2>
+    <h2>{asset==="ETH"?"ETH · Sepolia":asset==="SOL"?"SOL · Devnet":"TON · Testnet"}</h2>
     {pending ? pendingHash()?<>
       <p>Подписанный перевод · хеш</p><code>{pendingHash()}</code>
       <button disabled={busy} onClick={()=>execute(()=>check(pending))}>Проверить статус</button>
@@ -134,7 +149,7 @@ export function Send({asset,from,close}:{asset:Currency,from:string,close:()=>vo
       }}>
         <p>Получатель</p><code>{plan.to}</code>
         <b>{formatUnits(BigInt(plan.value),decimals)} {asset}</b>
-        <p>Комиссия {formatUnits(plan.fee,decimals)} {asset}</p>
+        <p>{asset==="TON"?"Оценка комиссии":"Комиссия"} {formatUnits(plan.fee,decimals)} {asset}</p>
         <input required type="password" name="password" placeholder="Пароль кошелька" autoComplete="off" aria-label="Пароль кошелька"/>
         <button className="primary" disabled={busy}>Подписать и отправить</button>
         <button type="button" disabled={busy} onClick={()=>review(undefined)}>Изменить</button>
@@ -148,6 +163,15 @@ export function Send({asset,from,close}:{asset:Currency,from:string,close:()=>vo
         if(!/^\d{1,18}(\.\d{1,18})?$/.test(amount) || (amount.split(".")[1]?.length??0)>decimals || parseUnits(amount,decimals)===0n) return message("Укажите положительную сумму. Знаков после запятой до "+decimals+".")
         const value=parseUnits(amount,decimals).toString()
         void execute(async()=>{
+          if(asset==="TON"){
+            const state=z.object({deploy:z.boolean(),seqno:z.number().int(),balance:z.string()}).parse(await request({from}))
+            if(BigInt(state.balance)<=BigInt(value)) return message("Недостаточно тестовых TON.")
+            const ton={to,value,deploy:state.deploy,seqno:state.seqno,timeout:Math.floor(Date.now()/1000)+100}
+            const fee=await tonFee(ton)
+            if(BigInt(state.balance)<BigInt(value)+fee) return message("Недостаточно средств для комиссии.")
+            review({asset,ton,to,value,fee,expires:Date.now()+45000})
+            return
+          }
           const data=await request({from,to,value})
           if(z.object({error:z.literal("funds")}).safeParse(data).success) return message("Недостаточно средств для суммы и комиссии.")
           const expires=Date.now()+45000
@@ -160,7 +184,7 @@ export function Send({asset,from,close}:{asset:Currency,from:string,close:()=>vo
           }
         })
       }}>
-        <p>{asset==="ETH"?"Только обычные адреса без контракта":"Только адреса кошельков Solana Devnet"}</p>
+        <p>{asset==="ETH"?"Только обычные адреса без контракта":asset==="SOL"?"Только адреса кошельков Solana Devnet":"Только адреса TON Testnet без комментария"}</p>
         <input name="to" required aria-label="Получатель" placeholder="Адрес" spellCheck={false}/>
         <input name="amount" required aria-label="Сумма" placeholder={"Сумма "+asset} inputMode="decimal"/>
         <button className="primary" disabled={busy}>Симулировать</button>

@@ -1,3 +1,4 @@
+import {tonMessage,type TonPlan} from "../shared/ton"
 import { HDKey } from "@scure/bip32"
 import { mnemonicToSeedWebcrypto } from "@scure/bip39"
 import { secp256k1 } from "@noble/curves/secp256k1.js"
@@ -11,7 +12,7 @@ import { words } from "./vault"
 
 export const assets = ["ETH","SOL","TON"] as const
 export type Asset = typeof assets[number]
-export type Accounts = Record<Asset,string>
+export type Accounts = Record<Asset,string> & {tonPublic:string}
 export const networks = {ETH:"Sepolia",SOL:"Solana Devnet",TON:"TON Testnet"}
 
 export async function accounts(entropy:Uint8Array):Promise<Accounts>{
@@ -27,7 +28,7 @@ export async function accounts(entropy:Uint8Array):Promise<Accounts>{
     tonKey.fill(0)
     pair.secretKey.fill(0)
     const ton = WalletContractV4.create({workchain:0,publicKey:pair.publicKey})
-    return {ETH:eth,SOL:sol.address,TON:ton.address.toString({testOnly:true,bounceable:false})}
+    return {tonPublic:pair.publicKey.toString("hex"),ETH:eth,SOL:sol.address,TON:ton.address.toString({testOnly:true,bounceable:false})}
   } finally {
     root.wipePrivateData()
     seed.fill(0)
@@ -66,4 +67,21 @@ export async function signTransfer(entropy:Uint8Array,from:string,to:`0x${string
 export function legacyTransfer(raw:Hex):raw is TransactionSerializedLegacy{
   const tx=parseTransaction(raw)
   return tx.chainId===11155111 && tx.type==="legacy" && tx.gas===21000n && Boolean(tx.to && tx.r && tx.s && tx.value) && !tx.data
+}
+
+export async function signTon(entropy:Uint8Array,tonPublic:string,plan:TonPlan){
+  const seed=await mnemonicToSeedWebcrypto(words(entropy))
+  try {
+    const key=await deriveEd25519Path(Buffer.from(seed.buffer),[44,607,0])
+    const pair=keyPairFromSeed(key)
+    key.fill(0)
+    try {
+      if(pair.publicKey.toString("hex")!==tonPublic) throw new Error("Account changed")
+      return await tonMessage(pair.publicKey,plan,pair.secretKey)
+    } finally {
+      pair.secretKey.fill(0)
+    }
+  } finally {
+    seed.fill(0)
+  }
 }
