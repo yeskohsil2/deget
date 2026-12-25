@@ -2,6 +2,8 @@ import { test,expect } from "@playwright/test"
 
 test("mobile shell and connectivity",async ({page,context})=>{
   const response = await page.goto("/")
+  await expect(page).toHaveTitle("Deget Wallet")
+  await expect(page.locator("header")).toContainText("Deget Wallet")
   expect(response?.headers()["content-security-policy"]).toContain("nonce-")
   await expect(page.locator("h1")).toBeVisible()
   expect(await page.evaluate(()=>document.body.scrollWidth)).toBe(375)

@@ -63,3 +63,5 @@ BIP39 без passphrase. ETH использует [BIP32](https://github.com/pau
 ## Переводы Sepolia
 
 Нативные ETH для обычных адресов. [Проверка газа](https://viem.sh/docs/actions/public/getGasPrice), [pending nonce](https://viem.sh/docs/actions/public/getTransactionCount), [симуляция вызова](https://viem.sh/docs/actions/public/call) и [локальная подпись](https://viem.sh/docs/accounts/local/signTransaction). Legacy с фиксированными 21000 единицами газа. До подписи повторно проверяем средства, стоимость газа и nonce. Условия показа действуют 60 секунд. [Публикуем](https://viem.sh/docs/actions/wallet/sendRawTransaction) только подписанные данные, записанные под блокировкой на устройстве до сетевого запроса. Повтор имеет тот же хеш. До [квитанции](https://viem.sh/docs/actions/public/getTransactionReceipt) следующая отправка блокируется. Включение в блок ещё не гарантирует финальность. Нет ускорения или отмены зависших операций. Не использовать с реальными средствами.
+
+При смене названия на Deget Wallet сохранены идентификаторы хранилища версии 1 и аутентифицируемый контекст AES-GCM. Их изменение без миграции закрыло бы доступ к существующим данным.
