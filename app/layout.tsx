@@ -2,7 +2,7 @@ import { connection } from "next/server"
 import "./screen.css"
 
 export const metadata = {title:"Degen Wallet",robots:{index:false,follow:false}}
-export const viewport = {themeColor:"#f6f4ed",viewportFit:"cover"}
+export const viewport = {themeColor:"#10151e",viewportFit:"cover"}
 
 export default async function Layout({children}:{children:React.ReactNode}) {
   await connection()

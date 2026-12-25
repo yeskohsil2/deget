@@ -30,3 +30,9 @@
 - react-dom 19.3.1 · 2026-10-14 · git+https://github.com/react/react.git
 - @types/node 26.6.12 · 2026-12-10 · https://github.com/DefinitelyTyped/DefinitelyTyped.git
 - next 16.5.3 · 2026-12-17 · vercel/next.js
+
+## Локальное хранилище
+
+[Scure BIP39](https://github.com/paulmillr/scure-bip39) использует английский список без дополнительной фразы. Шифруется исходная энтропия. [Argon2id](https://github.com/paulmillr/noble-hashes/blob/main/src/argon2.ts) по второму профилю [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106), 64 MiB, три прохода, четыре линии. Соль 16 байт, IV 12 байт, далее [AES-GCM](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/encrypt) с тегом 128 бит. Идентификатор версии и сети аутентифицирован. [Web Locks](https://developer.mozilla.org/en-US/docs/Web/API/LockManager/request) предотвращает перезапись из второй вкладки. Строки JS нельзя гарантированно стереть. Защита не распространяется на заражённое устройство, расширения и клавиатуру.
+- @noble/hashes 2.5.1 · 2026-12-18 · git+https://github.com/paulmillr/noble-hashes.git
+- @scure/bip39 2.5.0 · 2026-12-09 · git+https://github.com/paulmillr/scure-bip39.git
