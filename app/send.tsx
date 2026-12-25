@@ -101,6 +101,7 @@ export function Send({
   const request = (data: Record<string, string>) => rpc(asset, data)
   const [plan, review] = useState<Plan>()
   const [pending, remember] = useState(() => localStorage.getItem(storage))
+  const [confirmed, markConfirmed] = useState(false)
   const [status, message] = useState("")
   const [busy, wait] = useState(false)
   useEffect(() => {
@@ -110,6 +111,7 @@ export function Send({
   async function execute(action: () => Promise<void>) {
     if (busy) return
     wait(true)
+    markConfirmed(false)
     message("")
     try {
       await action()
@@ -228,6 +230,7 @@ export function Send({
       return message("Сеть ещё не подтвердила перевод.")
     if (localStorage.getItem(storage) === raw) localStorage.removeItem(storage)
     remember(null)
+    markConfirmed(receipt.status === "success")
     message(
       receipt.status === "success"
         ? "Операция включена в блок."
@@ -446,6 +449,11 @@ export function Send({
           </form>
         )}
         {busy && <p>Проверяем операцию…</p>}
+        {confirmed && (
+          <div className="verified">
+            <Icon name="check" />
+          </div>
+        )}
         {status && <p role="status">{status}</p>}
       </section>
     </dialog>

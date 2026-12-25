@@ -148,13 +148,15 @@ function Details({
         >
           <Icon
             name={
-              failed
-                ? "close"
-                : incoming
-                  ? "Получить"
-                  : row.direction === "out"
-                    ? "Отправить"
-                    : "История"
+              row.status === true
+                ? "check"
+                : failed
+                  ? "close"
+                  : incoming
+                    ? "Получить"
+                    : row.direction === "out"
+                      ? "Отправить"
+                      : "История"
             }
           />
         </div>

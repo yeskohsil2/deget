@@ -86,10 +86,12 @@ async function loadBalance(asset: Asset, account: string, signal: AbortSignal) {
 }
 
 export function Portfolio({
+  created,
   addresses,
   lock,
   upgrade,
 }: {
+  created: boolean
   addresses: Accounts
   lock: () => void
   upgrade?: () => void
@@ -168,6 +170,12 @@ export function Portfolio({
   }
   return (
     <>
+      {created && (
+        <div aria-live="polite" className="celebration">
+          <Icon name="party" />
+          Кошелёк готов
+        </div>
+      )}
       {tab === "Обмен" ? (
         <Swap
           from={addresses.ETH}
@@ -495,7 +503,10 @@ export function Portfolio({
               aria-current={tab === label ? "page" : undefined}
               onClick={() => navigate(label)}
             >
-              <Icon name={label === "Обмен" ? "Обменять" : label} />
+              <Icon
+                key={String(tab === label)}
+                name={label === "Обмен" ? "Обменять" : label}
+              />
               {label}
             </button>
           ),

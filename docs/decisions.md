@@ -168,3 +168,5 @@ prettier 3.10.3 2026-12-14T03:00:08.820Z git+https://github.com/prettier/prettie
 ## Экспорт операции
 
 Текст формируется из данных истории и публичного адреса текущего кошелька на устройстве. Для локального файла используются [Blob](https://developer.mozilla.org/en-US/docs/Web/API/Blob/Blob), [createObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static) и [download](https://developer.mozilla.org/en-US/docs/Web/API/HTMLAnchorElement/download). Временная ссылка [освобождается](https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static). Если WebView блокирует скачивание, доступно копирование текста.
+
+[Telegram TGS](https://core.telegram.org/stickers) декодировали вне приложения через [lottie-web](https://github.com/airbnb/lottie-web) 5.13.0 от 21.05.2025, light canvas, без выражений. Растрирование через [drawImage](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/drawImage) и [toDataURL](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/toDataURL). Плеер в приложение не входит. Для reduced motion используется неподвижный кадр.

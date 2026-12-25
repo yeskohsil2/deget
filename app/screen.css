@@ -1319,3 +1319,164 @@ dialog section > h2:first-of-type {
     animation: arrive 300ms 140ms var(--settle) backwards;
   }
 }
+.motion::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--film) 100% 50%/2800% 100% no-repeat;
+  animation: film 1.25s steps(27, end) both;
+}
+.motion:is(
+    .wallet,
+    .clock,
+    .contacts,
+    .send,
+    .success,
+    .sell,
+    .gear,
+    .gift
+  )::before {
+  background: currentColor;
+  mask: var(--film) 100% 50%/2800% 100% no-repeat;
+}
+@keyframes film {
+  from {
+    background-position: 0% 50%;
+    mask-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+    mask-position: 100% 50%;
+  }
+}
+.reverse {
+  rotate: 180deg;
+}
+nav button:not([aria-current]) .motion::before,
+.feed .list .motion::before {
+  animation: none;
+}
+.celebration {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  border-radius: 40px;
+  background: #223349;
+  padding: 8px 24px 8px 12px;
+  box-shadow: 0 8px 28px #0005;
+  z-index: 12;
+  pointer-events: none;
+  animation: celebrate 2.6s both;
+}
+@keyframes celebrate {
+  0%,
+  100% {
+    opacity: 0;
+    translate: 0 -12px;
+    visibility: hidden;
+  }
+  12%,
+  85% {
+    opacity: 1;
+    translate: none;
+    visibility: visible;
+  }
+}
+.celebration .party,
+.verified .success,
+.glyph.backup {
+  width: 56px;
+  height: 56px;
+}
+.verified .success,
+.slip .stamp .success {
+  color: #50d69a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion::before {
+    animation: none;
+  }
+  .celebration {
+    animation: fadeNotice 2s both;
+  }
+}
+@keyframes fadeNotice {
+  to {
+    visibility: hidden;
+  }
+}
+.motion.backup {
+  --film: url(/motion/backup.webp);
+}
+.motion.buy {
+  --film: url(/motion/buy.webp);
+}
+.motion.clock {
+  --film: url(/motion/clock.webp);
+}
+.motion.contacts {
+  --film: url(/motion/contacts.webp);
+}
+.motion.gift {
+  --film: url(/motion/gift.webp);
+}
+.motion.link {
+  --film: url(/motion/link.webp);
+}
+.motion.party {
+  --film: url(/motion/party.webp);
+}
+.motion.receive {
+  --film: url(/motion/receive.webp);
+}
+.motion.sell {
+  --film: url(/motion/sell.webp);
+}
+.motion.send {
+  --film: url(/motion/send.webp);
+}
+.motion.gear {
+  --film: url(/motion/settings.webp);
+}
+.motion.shield {
+  --film: url(/motion/shield.webp);
+}
+.motion.spark {
+  --film: url(/motion/spark.webp);
+}
+.motion.success {
+  --film: url(/motion/success.webp);
+}
+.motion.swap {
+  --film: url(/motion/swap.webp);
+}
+.motion.wallet {
+  --film: url(/motion/wallet.webp);
+}
+.motion.swap {
+  display: flex;
+}
+.motion.swap::before,
+.motion.swap::after {
+  content: "";
+  width: 50%;
+  height: 100%;
+  background: var(--film) 100% 50%/2800% 100% no-repeat;
+  transform: scaleX(1.5);
+  animation: film 1.25s steps(27, end) both;
+}
+.motion.swap::after {
+  rotate: 180deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion.swap::before,
+  .motion.swap::after {
+    animation: none;
+  }
+}

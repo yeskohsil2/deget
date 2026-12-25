@@ -1,0 +1,18 @@
+{
+  "party": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/Telegram/Telegram-iOS/Resources/Celebrate.tgs",
+  "success": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/submodules/TelegramUI/Resources/Animations/anim_profileadd.tgs",
+  "shield": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/submodules/PasswordSetupUI/Resources/TwoFactorSetupIntro.tgs",
+  "backup": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/Telegram/Telegram-iOS/Resources/WalletWordList.tgs",
+  "wallet": "https://raw.githubusercontent.com/DrKLO/Telegram/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7/TMessagesProj/src/main/res/raw/tab_wallet.json",
+  "clock": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/submodules/TelegramUI/Resources/Animations/anim_timer.tgs",
+  "contacts": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/submodules/TelegramUI/Resources/Animations/TabArticle.tgs",
+  "send": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/submodules/TelegramUI/Resources/Animations/GiftUnpack.tgs",
+  "buy": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/Telegram/Telegram-iOS/Resources/Charts.tgs",
+  "gift": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/submodules/TelegramUI/Resources/Animations/TabGift.tgs",
+  "link": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/submodules/TelegramUI/Resources/Animations/MessageLinkEmoji.tgs",
+  "swap": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/submodules/TelegramUI/Resources/Animations/anim_shareddownload.tgs",
+  "settings": "https://raw.githubusercontent.com/DrKLO/Telegram/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7/TMessagesProj/src/main/res/raw/tab_settings.json",
+  "sell": "https://raw.githubusercontent.com/DrKLO/Telegram/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7/TMessagesProj/src/main/res/raw/payment_success.json",
+  "receive": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/Telegram/Telegram-iOS/Resources/IntroMail.tgs",
+  "spark": "https://raw.githubusercontent.com/TelegramMessenger/Telegram-iOS/4334a025cfdfcbf10ed5d98d5f07914797e7c19f/submodules/TelegramUI/Resources/Animations/SparklesEmoji.tgs"
+}

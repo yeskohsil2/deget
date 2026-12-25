@@ -26,6 +26,7 @@ export function Wallet() {
   const [step, change] = useState<Step>(() =>
     localStorage.getItem(vaultName) === null ? "start" : "locked",
   )
+  const [created, celebrate] = useState(false)
   const [addresses, setAddresses] = useState<Accounts>()
   const [error, fail] = useState("")
   const [busy, wait] = useState(false)
@@ -152,6 +153,9 @@ export function Wallet() {
       previous.current = null
       bind("")
       feedback("success")
+      celebrate(
+        !unlocking && previous.current === null && step === "pin" && !original,
+      )
       setAddresses(derived)
       next("open")
     } catch (error) {
@@ -200,6 +204,7 @@ export function Wallet() {
   if (step === "backup")
     return (
       <section>
+        <Icon name="backup" />
         <h1>Запишите 12 слов</h1>
         <p>
           Сохраните порядок на бумаге. Не делайте снимок экрана и никому не
@@ -237,6 +242,7 @@ export function Wallet() {
   if (step === "open" && addresses)
     return (
       <Portfolio
+        created={created}
         addresses={addresses}
         lock={reset}
         upgrade={supported ? () => next("upgrade") : undefined}
