@@ -65,6 +65,8 @@ export function Swap({ from, pending }: { from: string; pending: () => void }) {
     plan: GasPlan,
   ) {
     await navigator.locks.request(key, async () => {
+      if (localStorage.getItem("check.pending." + from))
+        throw new Error("Pending check")
       if (localStorage.getItem(key)) return pending()
       const entropy = await unlock(
         localStorage.getItem(vaultName) ?? "",

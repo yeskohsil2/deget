@@ -11,7 +11,7 @@ const config: NextConfig = {
     return [
       {
         source:
-          "/api/:action(balance|history|transfer|sol|ton|swap|markets|checkout|factor)",
+          "/api/:action(balance|history|transfer|sol|ton|swap|markets|checkout|factor|check)",
         destination: "http://127.0.0.1:3100/api/:action",
       },
     ]

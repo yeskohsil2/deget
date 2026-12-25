@@ -10,7 +10,7 @@ import { sepolia } from "viem/chains"
 import { z } from "zod"
 import { ethereum } from "./balance.ts"
 
-const sender = createWalletClient({
+export const sender = createWalletClient({
   chain: sepolia,
   transport: http("https://ethereum-sepolia-rpc.publicnode.com", {
     retryCount: 0,

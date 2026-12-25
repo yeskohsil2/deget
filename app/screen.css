@@ -1526,3 +1526,70 @@ nav button:not([aria-current]) .motion::before,
 .security form:has([data-level="1"]) small {
   color: #ff737b;
 }
+.checkLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 14px;
+  font-weight: 600;
+}
+.checkLink .glyph {
+  margin: 0;
+  color: var(--blue);
+}
+.checkLink span:last-child {
+  margin-left: auto;
+  color: #a0b1c6;
+  font-size: 13px;
+  font-weight: 400;
+}
+.checks {
+  gap: 14px;
+}
+.checks .quiet {
+  width: fit-content;
+  padding: 0;
+}
+.checks h1,
+.checks h2,
+.checks p {
+  margin: 0;
+}
+.checks h2 {
+  font-size: 20px;
+}
+.checks .checkHero {
+  text-align: center;
+}
+.checkHero .glyph {
+  width: 64px;
+  height: 64px;
+  color: var(--blue);
+  margin: 4px auto 12px;
+}
+.checkHero .success {
+  color: #50d69a;
+}
+.checks .checkHero h1 {
+  font-size: 28px;
+}
+.checkFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.checkFields label {
+  min-width: 0;
+  color: #a0b1c6;
+  font-size: 14px;
+}
+.checkFields input {
+  margin-top: 8px;
+  width: 100%;
+  font-size: 20px;
+}
+.checks code {
+  overflow-wrap: anywhere;
+  user-select: all;
+}

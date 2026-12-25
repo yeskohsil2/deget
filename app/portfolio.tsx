@@ -1,3 +1,4 @@
+import { Checks, linkedCheck } from "./checks"
 import { Security } from "./security"
 import { usesDevice } from "./device"
 import { vaultName } from "./vault"
@@ -98,7 +99,7 @@ export function Portfolio({
   upgrade?: () => void
 }) {
   const [asset, select] = useState<Asset>("ETH")
-  const [tab, setTab] = useState("Кошелёк")
+  const [tab, setTab] = useState(() => (linkedCheck() ? "Чеки" : "Кошелёк"))
   const [hidden, hide] = useState(false)
   const [currency, setCurrency] = useState("₸")
   const detail = useRef<HTMLDialogElement>(null)
@@ -115,6 +116,13 @@ export function Portfolio({
     const timer = setTimeout(() => copy(""), 1800)
     return () => clearTimeout(timer)
   }, [copied])
+  useEffect(() => {
+    function link() {
+      if (linkedCheck()) setTab("Чеки")
+    }
+    window.addEventListener("hashchange", link)
+    return () => window.removeEventListener("hashchange", link)
+  }, [])
   function navigate(label: string) {
     if (tab !== label) feedback("selection")
     setTab(label)
@@ -177,7 +185,15 @@ export function Portfolio({
           Кошелёк готов
         </div>
       )}
-      {tab === "Обмен" ? (
+      {tab === "Чеки" ? (
+        <Checks
+          from={addresses.ETH}
+          back={() => {
+            navigate("Кошелёк")
+            void refresh()
+          }}
+        />
+      ) : tab === "Обмен" ? (
         <Swap
           from={addresses.ETH}
           pending={() => {
@@ -446,6 +462,10 @@ export function Portfolio({
               </button>
             ))}
           </div>
+          <button className="checkLink" onClick={() => navigate("Чеки")}>
+            <Icon name="gift" />
+            Чеки <span>Создать или активировать</span>
+          </button>
           {failed && <p role="alert">Часть балансов недоступна</p>}
           <dialog ref={detail}>
             <section>

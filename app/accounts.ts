@@ -1,3 +1,4 @@
+import { checkCall, type CheckOrder } from "../shared/check"
 import { router, usdc } from "../shared/swap"
 import { tonMessage, type TonPlan } from "../shared/ton"
 import { HDKey } from "@scure/bip32"
@@ -80,13 +81,25 @@ function withEvmKey<T>(root: HDKey, action: (key: Uint8Array) => T) {
 export async function signTransfer(
   entropy: Uint8Array,
   from: string,
-  to: `0x${string}`,
+  to: `0x${string}` | undefined,
   value: bigint,
   gasPrice: bigint,
   nonce: number,
   gas = 21000n,
   data?: Hex,
+  order?: CheckOrder,
 ) {
+  if (order) {
+    const call = checkCall(order)
+    if (
+      from !== order.from ||
+      gas > 600000n ||
+      value !== 0n ||
+      call.data !== data ||
+      to !== call.to
+    )
+      throw new Error("Invalid check")
+  }
   const seed = await mnemonicToSeedWebcrypto(words(entropy))
   const root = HDKey.fromMasterSeed(seed)
   try {
@@ -104,8 +117,12 @@ export async function signTransfer(
         data,
       })
     })
-    if (!legacyTransfer(raw)) throw new Error("Invalid signed transfer")
-    return raw
+    if (
+      parseTransaction(raw).type !== "legacy" ||
+      (!order && !legacyTransfer(raw))
+    )
+      throw new Error("Invalid signature")
+    return raw as TransactionSerializedLegacy
   } finally {
     root.wipePrivateData()
     seed.fill(0)

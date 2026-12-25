@@ -140,6 +140,8 @@ export function Send({
 
   async function confirm(password: string, second: string, tx: Plan) {
     await navigator.locks.request(storage, async () => {
+      if (localStorage.getItem("check.pending." + from))
+        throw new Error("Pending check")
       if (localStorage.getItem(storage)) {
         remember(localStorage.getItem(storage))
         return

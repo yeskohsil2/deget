@@ -1,3 +1,4 @@
+import { check } from "./check.ts"
 import { swap } from "./swap.ts"
 import { tonTransfer } from "./ton.ts"
 import { solTransfer } from "./sol.ts"
@@ -42,18 +43,23 @@ export function server() {
   }
   for (const [path, handler] of [
     ["transfer", transfer],
+    ["check", check],
     ["sol", solTransfer],
     ["ton", tonTransfer],
     ["swap", swap],
   ] as const) {
-    api.post("/api/" + path, { bodyLimit: 3000 }, async (request, reply) => {
-      reply.header("Cache-Control", "no-store")
-      try {
-        return await handler(request.body)
-      } catch {
-        return reply.code(422).send()
-      }
-    })
+    api.post(
+      "/api/" + path,
+      { bodyLimit: path === "check" ? 6000 : 3000 },
+      async (request, reply) => {
+        reply.header("Cache-Control", "no-store")
+        try {
+          return await handler(request.body)
+        } catch {
+          return reply.code(422).send()
+        }
+      },
+    )
   }
   return api
 }
