@@ -23,11 +23,11 @@ export function Security({ lock }: { lock: () => void }) {
   useEffect(() => {
     if (!secret || !qr.current) return
     const uri =
-      "otpauth://totp/Degen%20Wallet:" +
+      "otpauth://totp/Deget%20Wallet:" +
       mode.slice(0, 8) +
       "?secret=" +
       secret +
-      "&issuer=Degen%20Wallet&algorithm=SHA1&digits=6&period=30"
+      "&issuer=Deget%20Wallet&algorithm=SHA1&digits=6&period=30"
     void toCanvas(qr.current, uri, { width: 210, margin: 4 }).catch(() =>
       fail("Введите ключ вручную."),
     )

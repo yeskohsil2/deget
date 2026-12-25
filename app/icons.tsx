@@ -9,6 +9,17 @@ const paths = {
   down: "M6 9l6 6 6-6",
   close: "M6 6l12 12M6 18 18 6",
 }
+const symbols = {
+  Отправить: "🚀",
+  Получить: "📥",
+  Обменять: "🔄",
+  Купить: "💳",
+  Продать: "💸",
+  shield: "🛡️",
+  gift: "🎁",
+  backup: "📝",
+  copy: "🔗",
+}
 const animations = {
   Отправить: "send",
   Получить: "receive",
@@ -33,6 +44,17 @@ export function Icon({
 }: {
   name: keyof typeof paths | keyof typeof animations
 }) {
+  if (name in symbols)
+    return (
+      <span
+        className={
+          "glyph symbol symbol-" + animations[name as keyof typeof symbols]
+        }
+        aria-hidden="true"
+      >
+        <span data-symbol={symbols[name as keyof typeof symbols]} />
+      </span>
+    )
   if (!(name in paths))
     return (
       <span

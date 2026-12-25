@@ -1,4 +1,4 @@
-# Degen Wallet
+# Deget Wallet
 
 [Настройка Telegram Mini App, токена бота, PostgreSQL и Transak](docs/environment.md)
 

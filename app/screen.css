@@ -1593,3 +1593,266 @@ nav button:not([aria-current]) .motion::before,
   overflow-wrap: anywhere;
   user-select: all;
 }
+.symbol {
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+}
+.symbol > span {
+  display: block;
+  font:
+    normal 90cqi/1 "Apple Color Emoji",
+    "Segoe UI Emoji",
+    "Noto Color Emoji",
+    sans-serif;
+}
+.symbol-backup {
+  width: 58px;
+  height: 58px;
+}
+.symbol-link {
+  width: 18px;
+  height: 18px;
+}
+.pinMark .glyph {
+  width: 60px;
+  height: 60px;
+  color: var(--blue);
+}
+.pad .digits {
+  gap: 12px 18px;
+  max-width: 308px;
+}
+.pad .digits button:not(:last-child) {
+  font-weight: 430;
+  font-size: 31px;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(#283546, #1d2836);
+  box-shadow:
+    inset 0 1px 1px #ffffff13,
+    0 4px 12px #0002;
+}
+.pad .digits button:not(:last-child):active {
+  background: #406286;
+}
+.pad .dots {
+  gap: 20px;
+  margin: 10px auto 24px;
+}
+.pad .dots span {
+  width: 14px;
+  height: 14px;
+  box-shadow: inset 0 0 0 1.5px #60728a;
+}
+.pad .dots [data-selected="true"] {
+  background: #73bcff;
+  box-shadow: none;
+}
+.pad p {
+  min-height: 24px;
+}
+.pad h1 {
+  letter-spacing: -0.035em;
+  font-size: 28px;
+}
+.pad .digits button {
+  touch-action: manipulation;
+}
+.profiles {
+  display: grid;
+  gap: 10px;
+}
+.profiles > button:not(.primary) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.profiles .glyph {
+  margin: 0;
+  color: #53dfac;
+}
+.profiles button:disabled {
+  opacity: 1;
+}
+.profiles button span,
+.toolbar .chip span:not(.glyph) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.toolbar .chip {
+  max-width: 64%;
+}
+.profiles form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.profiles form input {
+  min-width: 0;
+  margin: 0;
+}
+.profiles form button {
+  padding: 8px;
+  font-size: 14px;
+}
+.switcher {
+  width: 100%;
+  background: transparent;
+  color: var(--blue);
+}
+.switcher button {
+  margin-top: 6px;
+  display: block;
+  width: 100%;
+}
+dialog {
+  overscroll-behavior: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .symbol > span {
+    animation: tilt 3.6s ease-in-out infinite;
+  }
+  .symbol-receive > span,
+  .symbol-gift > span {
+    animation-name: hop;
+    animation-delay: -1.2s;
+  }
+  .symbol-swap > span {
+    animation-name: turn;
+    animation-delay: -0.7s;
+  }
+  .symbol-send > span,
+  .symbol-sell > span {
+    animation-name: launch;
+  }
+  .symbol-sell > span {
+    animation-delay: -1.7s;
+  }
+  .symbol-shield > span {
+    animation-name: floatIcon;
+  }
+  .motion::before,
+  nav button:not([aria-current]) .motion::before,
+  .feed .list .motion::before {
+    animation: film 3.8s steps(27, end) infinite;
+  }
+  .glyph.success::before {
+    animation-duration: 2.6s;
+  }
+  dialog[open] {
+    animation: sheetIn 390ms cubic-bezier(0.2, 0.85, 0.22, 1) both;
+  }
+  @keyframes sheetIn {
+    from {
+      opacity: 0;
+      transform: translateY(80%);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes launch {
+    0%,
+    32%,
+    100% {
+      transform: none;
+    }
+    10% {
+      transform: translate(-1px, 2px) rotate(-7deg);
+    }
+    20% {
+      transform: translate(2px, -3px) rotate(4deg);
+    }
+  }
+  @keyframes tilt {
+    0%,
+    32%,
+    100% {
+      rotate: 0deg;
+    }
+    10% {
+      rotate: -12deg;
+    }
+    22% {
+      rotate: 9deg;
+    }
+  }
+  @keyframes hop {
+    0%,
+    30%,
+    100% {
+      translate: 0 0;
+    }
+    14% {
+      translate: 0 -4px;
+    }
+    24% {
+      translate: 0 1px;
+    }
+  }
+  @keyframes turn {
+    0% {
+      rotate: 0deg;
+    }
+    42%,
+    100% {
+      rotate: 360deg;
+    }
+  }
+  @keyframes floatIcon {
+    50% {
+      translate: 0 -3px;
+      scale: 1.04;
+    }
+  }
+}
+@media (max-height: 710px) {
+  .pinMark .glyph {
+    height: 40px;
+    width: 40px;
+  }
+  .pad .digits {
+    gap: 8px 14px;
+  }
+  .pad .dots {
+    margin: 6px auto 16px;
+  }
+}
+.security > .symbol {
+  width: 62px;
+  height: 62px;
+}
+.checkHero .symbol {
+  width: 64px;
+  height: 64px;
+}
+.profiles > button span {
+  max-width: 70%;
+}
+.profiles h2 {
+  margin: 0 0 12px;
+}
+.pad .switcher {
+  max-height: 170px;
+  overflow: auto;
+}
+.symbol > span:before {
+  content: attr(data-symbol);
+}
+@media (max-height: 800px) {
+  article h1 {
+    margin-top: 16px;
+  }
+  .account {
+    margin-bottom: 8px;
+  }
+  .actions {
+    margin-bottom: 12px;
+  }
+  article > .list button {
+    padding: 10px 16px;
+    min-height: 68px;
+  }
+}

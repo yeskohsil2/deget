@@ -64,7 +64,7 @@ BIP39 без passphrase. ETH использует [BIP32](https://github.com/pau
 
 Нативные ETH для обычных адресов. [Проверка газа](https://viem.sh/docs/actions/public/getGasPrice), [pending nonce](https://viem.sh/docs/actions/public/getTransactionCount), [симуляция вызова](https://viem.sh/docs/actions/public/call) и [локальная подпись](https://viem.sh/docs/accounts/local/signTransaction). Legacy с фиксированными 21000 единицами газа. До подписи повторно проверяем средства, стоимость газа и nonce. Условия показа действуют 45 секунд. [Публикуем](https://viem.sh/docs/actions/wallet/sendRawTransaction) только подписанные данные, записанные под блокировкой на устройстве до сетевого запроса. Повтор имеет тот же хеш. До [квитанции](https://viem.sh/docs/actions/public/getTransactionReceipt) следующая отправка блокируется. Включение в блок ещё не гарантирует финальность. Нет ускорения или отмены зависших операций. Не использовать с реальными средствами.
 
-При смене названия на Degen Wallet сохранены идентификаторы хранилища версии 1 и аутентифицируемый контекст AES-GCM. Их изменение без миграции закрыло бы доступ к существующим данным.
+При смене названия на Deget Wallet сохранены идентификаторы хранилища версии 1 и аутентифицируемый контекст AES-GCM. Их изменение без миграции закрыло бы доступ к существующим данным.
 
 ## Нативные SOL
 
@@ -123,7 +123,7 @@ prettier 3.10.3 2026-12-14T03:00:08.820Z git+https://github.com/prettier/prettie
 
 | Казахстан | Доступ и KYC | Стоимость и API |
 |---|---|---|
-| BN KZ Technologies | [Инструкция по продаже и выводу KZT](https://www.binance.com/ru-KZ/support/faq/detail/0aa4b5c5536a4d2981a919734f766fa4) требует верификации пользователя | [Розничные тарифы KZT](https://www.binance.com/ru-KZ/blog/all/4090578489763056109) указывают 2% для Mastercard на ввод и вывод. Стоимость конверсии и блокчейн-перевода проверять отдельно. Партнёрский API для Degen не подтверждён. |
+| BN KZ Technologies | [Инструкция по продаже и выводу KZT](https://www.binance.com/ru-KZ/support/faq/detail/0aa4b5c5536a4d2981a919734f766fa4) требует верификации пользователя | [Розничные тарифы KZT](https://www.binance.com/ru-KZ/blog/all/4090578489763056109) указывают 2% для Mastercard на ввод и вывод. Стоимость конверсии и блокчейн-перевода проверять отдельно. Партнёрский API для Deget не подтверждён. |
 | Bybit Limited | [Депозит](https://www.bybit.kz/ru-KAZ/help-center/article/How-to-Deposit-Fiat-Currencies-on-Bybit) и [локальный KYC](https://www.bybit.kz/ru-KAZ/help-center/article/How-to-Complete-Individual-KYC-Verification) | Тариф зависит от метода и виден при выборе способа оплаты. Доступ к встроенной покупке и продаже через партнёрский API не подтверждён. |
 
 Для России нет проверенной пары провайдер и договор на оба направления. Маршруты из реестра Казахстана не переносятся на другую юрисдикцию. Для KZT и RUB требуются письменное подтверждение географии, конкретного юридического лица и договорных комиссий. [Тарифы Transak](https://support.transak.com/en/articles/7845942-how-does-transak-calculate-prices-and-fees) проверяются по котировке перед оплатой.
@@ -137,7 +137,7 @@ prettier 3.10.3 2026-12-14T03:00:08.820Z git+https://github.com/prettier/prettie
 3. Доверенный HTTPS-прокси должен удалять входящие x-deget-edge и x-real-ip и подставлять собственный секрет и [IP клиента](https://docs.transak.com/guides/mandatory-security-changes) на /api/markets и /api/checkout. Направить POST /webhooks/transak/staging на Fastify. Не публиковать порт 3100.
 4. Проверить создание сессии, KYC, завершение, повтор, истечение, отказ и возврат в sandbox. До проверки включение для пользователей заблокировано. Секреты и sessionId не журналировать. При сетевом таймауте не повторять создание автоматом.
 
-## Единая лента Degen Wallet
+## Единая лента Deget Wallet
 
 [Routescan](https://docs.routescan.io/api/conventions) передаёт nextToken, [Solana](https://solana.com/docs/rpc/http/getsignaturesforaddress) использует before, [TON Center](https://docs.ton.org/ecosystem/api/toncenter/v2/transactions/get-transactions) использует lt и hash следующей записи. В заголовке x-next передаётся только курсор. Адрес сервера фиксирован. Для SOL разбираем прямые системные переводы из [getTransaction](https://solana.com/docs/rpc/http/gettransaction), для TON входящие и исходящие сообщения. Сложные вызовы без распознанных переводов остаются операциями без суммы. Лента не подтверждает финальность платежа.
 
@@ -182,3 +182,6 @@ prettier 3.10.3 2026-12-14T03:00:08.820Z git+https://github.com/prettier/prettie
 Инструменты для Linux x64 устанавливаются отдельно. Из корня после npm ci выполните `cd contracts && npm ci --ignore-scripts && node build.mjs && node test.mjs && npm audit`. Компилятор [solc-js](https://github.com/ethereum/solc-js) 0.9.0 от 08.12.2026, [Solidity](https://docs.soliditylang.org/en/latest/contracts.html), [Anvil](https://getfoundry.sh/anvil/overview/) @foundry-rs/anvil-linux-amd64 1.7.1 от 08.05.2026. Исправление GHSA-7c78-jf6q-g5cm через [tmp](https://github.com/raszi/node-tmp) 0.2.7 от 27.05.2026. Тестовый токен существует только внутри процесса теста.
 
 [viem — deployment](https://viem.sh/docs/contract/encodeDeployData), [адрес](https://viem.sh/docs/utilities/getContractAddress), [код](https://github.com/wevm/viem/blob/main/src/actions/public/getCode.ts), [симуляция](https://viem.sh/docs/actions/public/call), [локальная сеть](https://viem.sh/docs/clients/test), [код тестового токена](https://viem.sh/docs/actions/test/setCode).
+
+[Проверка Telegram initData](https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app) использует подписанную строку запуска и серверное время. Квоту сериализует транзакционная [блокировка PostgreSQL](https://www.postgresql.org/docs/current/explicit-locking.html). Имена хранятся только в профиле браузера. Смена бренда сохраняет старые идентификаторы хранилищ и криптографические контексты ради совместимости.
+[TouchEvent](https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/changedTouches), [Web Animations](https://developer.mozilla.org/en-US/docs/Web/API/Element/animate), [requestClose](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/requestClose). Жест в начале листа уважает отмену закрытия.

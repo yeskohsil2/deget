@@ -1,3 +1,4 @@
+import { Profiles, title } from "./profiles"
 import { Checks, linkedCheck } from "./checks"
 import { Security } from "./security"
 import { usesDevice } from "./device"
@@ -98,6 +99,7 @@ export function Portfolio({
   lock: () => void
   upgrade?: () => void
 }) {
+  const [name, rename] = useState(() => title(vaultName))
   const [asset, select] = useState<Asset>("ETH")
   const [tab, setTab] = useState(() => (linkedCheck() ? "Чеки" : "Кошелёк"))
   const [hidden, hide] = useState(false)
@@ -109,6 +111,7 @@ export function Portfolio({
     () => localStorage.getItem(hapticSetting) !== "off",
   )
   const [copied, copy] = useState("")
+  const profiles = useRef<HTMLDialogElement>(null)
   const picker = useRef<HTMLDialogElement>(null)
   const account = addresses[asset]
   useEffect(() => {
@@ -321,11 +324,11 @@ export function Portfolio({
               className="chip"
               onClick={() => {
                 feedback("impact")
-                picker.current?.showModal()
+                profiles.current?.showModal()
               }}
             >
               <Icon name="Кошелёк" />
-              Degen Wallet
+              <span>{name}</span>
               <Icon name="down" />
             </button>
             <button
@@ -338,7 +341,15 @@ export function Portfolio({
           {pull > 16 && (
             <p>{pull >= 72 ? "Отпустите для обновления" : "Потяните вниз"}</p>
           )}
-          <h1 aria-label="Общий баланс">{hidden ? "••••" : currency + " —"}</h1>
+          <h1 aria-label="Общий баланс">
+            {hidden
+              ? "••••"
+              : loading
+                ? "…"
+                : assets.every((token) => balances[token] === 0n)
+                  ? currency + " 0"
+                  : currency + " —"}
+          </h1>
           <button
             className="account"
             aria-label="Скопировать текущий адрес"
@@ -361,6 +372,18 @@ export function Portfolio({
             </span>
             <Icon name="copy" />
           </button>
+          <dialog ref={profiles} aria-label="Мои кошельки">
+            <section>
+              <button
+                className="close"
+                aria-label="Закрыть"
+                onClick={() => profiles.current?.close()}
+              >
+                <Icon name="close" />
+              </button>
+              <Profiles rename={rename} />
+            </section>
+          </dialog>
           <dialog ref={picker} aria-label="Сеть и актив">
             <section>
               <h2>Сеть и актив</h2>
@@ -457,7 +480,13 @@ export function Portfolio({
                 </span>
                 <b>
                   <span className="quantity">{amount(token)}</span>
-                  <em>—</em>
+                  <em>
+                    {hidden
+                      ? "••"
+                      : balances[token] === 0n
+                        ? currency + " 0"
+                        : "—"}
+                  </em>
                 </b>
               </button>
             ))}

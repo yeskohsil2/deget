@@ -20,7 +20,7 @@ self.addEventListener("fetch", (event) => {
     fetch(request).catch(
       () =>
         new Response(
-          '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Degen Wallet</title><main><h1>Вы офлайн</h1><p>Для загрузки Degen Wallet требуется сеть. Данные кошелька остались на устройстве.</p><a href="/">Повторить</a></main></html>',
+          '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Deget Wallet</title><main><h1>Вы офлайн</h1><p>Для загрузки Deget Wallet требуется сеть. Данные кошелька остались на устройстве.</p><a href="/">Повторить</a></main></html>',
           {
             status: 503,
             headers: {

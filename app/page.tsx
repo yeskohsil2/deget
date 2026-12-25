@@ -4,8 +4,10 @@ import { useEffect, useState } from "react"
 import { notifyTelegram } from "./bridge"
 import { vaultName } from "./vault"
 import { Wallet } from "./wallet"
+import { watchSheets } from "./sheets"
 
 export default function Home() {
+  useEffect(watchSheets, [])
   const [notice, setNotice] = useState("")
   const [offline, setOffline] = useState(false)
   const [ready, setReady] = useState<boolean>()

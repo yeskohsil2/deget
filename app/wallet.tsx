@@ -1,5 +1,6 @@
 "use client"
 
+import { reserve, QuotaError, Switcher } from "./profiles"
 import { SecondInput } from "./access-input"
 import { protection } from "./factor"
 import { usesLocalPin, sealLocal, PinDelay } from "./local-pin"
@@ -141,6 +142,8 @@ export function Wallet() {
       const derived = await accounts(entropy)
       if (generation !== epoch.current || document.hidden) return
       if (!unlocking) {
+        if (!original) await reserve(derived.ETH as `0x${string}`)
+        if (generation !== epoch.current || document.hidden) return
         const record = credential
           ? await sealDevice(entropy, credential, input)
           : await sealLocal(entropy, input)
@@ -165,7 +168,7 @@ export function Wallet() {
     } catch (error) {
       if (generation === epoch.current)
         reject(
-          error instanceof PinDelay
+          error instanceof PinDelay || error instanceof QuotaError
             ? error.message
             : step === "pin"
               ? "Не удалось сохранить код. Проверьте доступ к хранилищу."
@@ -202,6 +205,7 @@ export function Wallet() {
           <button onClick={() => change("import")}>
             Восстановить по фразе
           </button>
+          <Switcher />
         </div>
       </section>
     )

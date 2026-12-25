@@ -1,3 +1,5 @@
+import { Switcher, title } from "./profiles"
+import { vaultName } from "./vault"
 import { useState } from "react"
 import { Icon } from "./icons"
 import { feedback } from "./bridge"
@@ -47,7 +49,9 @@ export function Pad({
   }
   return (
     <section className="pad">
-      <Icon name={device ? "face" : "shield"} />
+      <div className="pinMark">
+        <Icon name={device ? "face" : "shield"} />
+      </div>
       <h1>
         {busy
           ? device
@@ -69,7 +73,7 @@ export function Pad({
                 ? "Затем подтвердите доступ на устройстве"
                 : create
                   ? "Четыре цифры для входа и переводов"
-                  : "Чтобы открыть кошелёк")}
+                  : title(vaultName))}
       </p>
       <div className="dots" aria-label={`Введено цифр: ${pin.length}`}>
         {[0, 1, 2, 3].map((n) => (
@@ -105,6 +109,7 @@ export function Pad({
         </button>
       </div>
       <div className="padActions">
+        {!create && !cancel && <Switcher />}
         {!first && !pin && enroll && (
           <button className="quiet" disabled={busy} onClick={enroll}>
             <Icon name="face" />

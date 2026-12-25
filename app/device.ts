@@ -13,11 +13,11 @@ export async function registerDevice() {
   const credential = await navigator.credentials.create({
     publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)),
-      rp: { name: "Degen Wallet" },
+      rp: { name: "Deget Wallet" },
       user: {
         id: crypto.getRandomValues(new Uint8Array(32)),
-        name: "Degen Wallet",
-        displayName: "Degen Wallet · Testnet",
+        name: "Deget Wallet",
+        displayName: "Deget Wallet · Testnet",
       },
       pubKeyCredParams: [
         { type: "public-key", alg: -7 },

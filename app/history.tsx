@@ -91,7 +91,7 @@ function Details({
     ["Хеш", row.id],
   ]
   const receipt = [
-    "Degen Wallet · Testnet",
+    "Deget Wallet · Testnet",
     title,
     label(row),
     sum ? sum + " " + row.asset : row.asset,
@@ -119,7 +119,7 @@ function Details({
       const link = document.createElement("a")
       link.href = href
       link.download =
-        "Degen-" +
+        "Deget-" +
         row.asset +
         "-" +
         row.id.replace(/[^a-z0-9]/gi, "").slice(0, 12) +

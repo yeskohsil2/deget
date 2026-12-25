@@ -14,8 +14,8 @@ async function createPin(page: Page) {
 
 test("mobile shell and connectivity", async ({ page, context }) => {
   const response = await page.goto("/")
-  await expect(page).toHaveTitle("Degen Wallet")
-  await expect(page.locator("header")).toContainText("Degen Wallet")
+  await expect(page).toHaveTitle("Deget Wallet")
+  await expect(page.locator("header")).toContainText("Deget Wallet")
   expect(response?.headers()["content-security-policy"]).toContain("nonce-")
   await expect(page.locator("h1")).toBeVisible()
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375)
@@ -209,7 +209,7 @@ test("merges transfer pages by local day and keeps hashes inside details", async
   const file = page.waitForEvent("download")
   await page.getByRole("button", { name: "Сохранить в TXT" }).click()
   const downloaded = await file
-  expect(downloaded.suggestedFilename()).toMatch(/^Degen-ETH-.*\.txt$/)
+  expect(downloaded.suggestedFilename()).toMatch(/^Deget-ETH-.*\.txt$/)
   expect(await readFile(await downloaded.path(), "utf8")).toBe(copied)
   await page.getByRole("button", { name: "Скопировать хеш" }).click()
   await expect(page.getByText("Скопировано")).toBeVisible()

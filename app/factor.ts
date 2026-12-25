@@ -41,7 +41,7 @@ export function strength(value: string) {
   if (
     normalized.length < 12 ||
     new Set(normalized).size < 6 ||
-    /(password|пароль|qwerty|123456|abcdef|йцукен|degenwallet|^(..+)\2+$)/u.test(
+    /(password|пароль|qwerty|123456|abcdef|йцукен|degetwallet|degenwallet|^(..+)\2+$)/u.test(
       normalized,
     )
   )

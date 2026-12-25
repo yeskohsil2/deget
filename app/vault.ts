@@ -7,7 +7,22 @@ import {
 import { wordlist } from "@scure/bip39/wordlists/english.js"
 
 const context = new TextEncoder().encode("degen:testnet:bip39:1")
-export const vaultName = "degen.testnet.v1"
+const primary = "degen.testnet.v1"
+export const slots = [
+  primary,
+  ...[2, 3, 4, 5].map((n) => "deget.testnet.slot." + n),
+]
+function active() {
+  if (typeof window === "undefined") return primary
+  try {
+    const slot = sessionStorage.getItem("deget.slot")
+    if (slot && slots.includes(slot)) return slot
+    return slots.find((key) => localStorage.getItem(key)) ?? primary
+  } catch {
+    return primary
+  }
+}
+export const vaultName = active()
 
 export function words(entropy: Uint8Array) {
   return entropyToMnemonic(entropy, wordlist)

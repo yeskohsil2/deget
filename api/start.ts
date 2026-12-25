@@ -1,3 +1,4 @@
+import { reserve } from "./quota.ts"
 import { factor } from "./factor.ts"
 import { markets, checkout, startCheckout } from "./checkout.ts"
 import { drizzle } from "drizzle-orm/node-postgres"
@@ -6,6 +7,27 @@ import { server } from "./server.ts"
 import { verifiedOrder, settle } from "./fiat.ts"
 
 const api = server()
+const bot = process.env.TELEGRAM_BOT_TOKEN
+if (bot && process.env.DATABASE_URL) {
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 4,
+    connectionTimeoutMillis: 5000,
+  })
+  const db = drizzle({ client: pool })
+  api.addHook("onClose", async () => {
+    await pool.end()
+  })
+  api.post("/api/quota", { bodyLimit: 12500 }, async (req, reply) => {
+    reply.header("Cache-Control", "no-store")
+    try {
+      if (!(await reserve(db, bot, req.body))) return reply.code(409).send()
+      return { reserved: true }
+    } catch {
+      return reply.code(403).send()
+    }
+  })
+}
 const master = process.env.TOTP_MASTER_KEY
 if (master) {
   if (!process.env.DATABASE_URL || !/^[0-9a-f]{64}$/i.test(master))
