@@ -1,3 +1,4 @@
+import { solTransfer } from "./sol.ts"
 import { transfer } from "./transfer.ts"
 import { history } from "./history.ts"
 import { balance } from "./balance.ts"
@@ -19,13 +20,15 @@ export function server() {
     }
   })
   }
-  api.post("/api/transfer",{bodyLimit:1024},async (request,reply)=>{
+  for(const [path,handler] of [["transfer",transfer],["sol",solTransfer]] as const){
+  api.post("/api/"+path,{bodyLimit:1024},async (request,reply)=>{
     reply.header("Cache-Control","no-store")
     try {
-      return await transfer(request.body)
+      return await handler(request.body)
     } catch {
       return reply.code(422).send()
     }
   })
+  }
   return api
 }
