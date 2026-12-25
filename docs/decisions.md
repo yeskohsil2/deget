@@ -92,3 +92,15 @@ drizzle-orm 0.45.4 2026-10-08T10:50:41.953Z git+https://github.com/drizzle-team/
 @embedded-postgres/linux-x64 19.0.0-beta.20 2026-11-23T11:08:53.728Z git+https://github.com/leinelissen/embedded-postgres.git https://github.com/leinelissen/embedded-postgres#readme
 jose 6.3.1 2026-12-08T12:27:44.909Z git+https://github.com/panva/jose.git https://github.com/panva/jose
 lossless-json 4.3.4 2026-11-18T16:05:10.094Z git+https://github.com/josdejong/lossless-json.git https://github.com/josdejong/lossless-json#readme
+
+## Визуальная сцена
+
+[Blender](https://docs.blender.org/api/4.3/) проверен через встроенную справку установленной версии. [glTF Transform](https://gltf-transform.dev/cli) с Meshopt, [gltfjsx](https://github.com/pmndrs/gltfjsx), [React Three Fiber](https://r3f.docs.pmnd.rs/advanced/scaling-performance), [Drei Environment](https://drei.docs.pmnd.rs/environment-staging/environment), [Instances](https://drei.docs.pmnd.rs/performances/instances), [Three.js](https://threejs.org/docs/). Для строгой CSP выбран [JS-декодер Meshopt](https://github.com/zeux/meshoptimizer/blob/master/js/meshopt_decoder_reference.js) через [алиас Turbopack](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack). Это эталонная реализация без оптимизации скорости. Измерить задержку декодирования на среднем устройстве перед выпуском. [Prettier](https://prettier.io/docs/cli) используется для форматирования.
+@react-three/fiber 9.8.2 2026-10-14T20:48:26.872Z git+https://github.com/pmndrs/react-three-fiber.git https://github.com/pmndrs/react-three-fiber#readme
+gltfjsx 6.5.3 2024-11-04T16:54:13.817Z git+https://github.com/pmndrs/gltfjsx.git https://github.com/pmndrs/gltfjsx#readme
+three 0.188.0 2026-12-21T05:03:45.873Z git+https://github.com/mrdoob/three.js.git https://threejs.org/
+@types/three 0.188.0 2026-12-21T18:35:16.653Z https://github.com/DefinitelyTyped/DefinitelyTyped.git https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/three
+@react-three/drei 10.7.9 2026-09-25T15:34:13.763Z git+https://github.com/pmndrs/drei.git https://github.com/pmndrs/drei
+meshoptimizer 1.3.0 2026-09-25T15:42:07.109Z git+https://github.com/zeux/meshoptimizer.git https://github.com/zeux/meshoptimizer
+@gltf-transform/cli 4.5.1 2026-09-28T12:48:27.788Z github:donmccurdy/glTF-Transform
+prettier 3.10.3 2026-12-14T03:00:08.820Z git+https://github.com/prettier/prettier.git https://prettier.io

@@ -1,0 +1,20 @@
+{
+  "name": "deget-model-tools",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "blender -b --factory-startup --python-exit-code 1 -P coin.py && gltf-transform meshopt deget.glb ../../public/coin.glb && gltfjsx ../../public/coin.glb -t -o generated.tsx"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@gltf-transform/cli": "4.5.1",
+    "gltfjsx": "6.5.3"
+  },
+  "overrides": {
+    "glob": "15.0.12",
+    "minimatch": "11.0.23",
+    "parse5": "8.1.1",
+    "sharp": "0.35.6"
+  },
+  "private": true
+}

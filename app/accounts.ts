@@ -1,46 +1,73 @@
-import {router,usdc} from "../shared/swap"
-import {tonMessage,type TonPlan} from "../shared/ton"
+import { router, usdc } from "../shared/swap"
+import { tonMessage, type TonPlan } from "../shared/ton"
 import { HDKey } from "@scure/bip32"
 import { mnemonicToSeedWebcrypto } from "@scure/bip39"
 import { secp256k1 } from "@noble/curves/secp256k1.js"
 import { privateKeyToAccount, publicKeyToAddress } from "viem/accounts"
-import { toHex,parseTransaction,type Hex,type TransactionSerializedLegacy } from "viem"
+import {
+  toHex,
+  parseTransaction,
+  type Hex,
+  type TransactionSerializedLegacy,
+} from "viem"
 import { createKeyPairSignerFromPrivateKeyBytes } from "@solana/kit"
 import { Buffer } from "buffer"
-import { deriveEd25519Path,keyPairFromSeed } from "@ton/crypto"
+import { deriveEd25519Path, keyPairFromSeed } from "@ton/crypto"
 import { WalletContractV4 } from "@ton/ton/dist/wallets/v4/WalletContractV4"
 import { words } from "./vault"
 
-export const assets = ["ETH","SOL","TON"] as const
-export type Asset = typeof assets[number]
-export type Accounts = Record<Asset,string> & {tonPublic:string}
-export const networks = {ETH:"Sepolia",SOL:"Solana Devnet",TON:"TON Testnet"}
+export const assets = ["ETH", "SOL", "TON"] as const
+export type Asset = (typeof assets)[number]
+export type Accounts = Record<Asset, string> & { tonPublic: string }
+export const networks = {
+  ETH: "Sepolia",
+  SOL: "Solana Devnet",
+  TON: "TON Testnet",
+}
 
-export async function accounts(entropy:Uint8Array):Promise<Accounts>{
+export async function accounts(entropy: Uint8Array): Promise<Accounts> {
   const seed = await mnemonicToSeedWebcrypto(words(entropy))
   const root = HDKey.fromMasterSeed(seed)
   try {
-    const eth=withEvmKey(root,key=>publicKeyToAddress(toHex(secp256k1.getPublicKey(key,false))))
-    const solKey = await deriveEd25519Path(Buffer.from(seed.buffer),[44,501,0,0])
-    const sol = await createKeyPairSignerFromPrivateKeyBytes(new Uint8Array(solKey))
+    const eth = withEvmKey(root, (key) =>
+      publicKeyToAddress(toHex(secp256k1.getPublicKey(key, false))),
+    )
+    const solKey = await deriveEd25519Path(
+      Buffer.from(seed.buffer),
+      [44, 501, 0, 0],
+    )
+    const sol = await createKeyPairSignerFromPrivateKeyBytes(
+      new Uint8Array(solKey),
+    )
     solKey.fill(0)
-    const tonKey = await deriveEd25519Path(Buffer.from(seed.buffer),[44,607,0])
+    const tonKey = await deriveEd25519Path(
+      Buffer.from(seed.buffer),
+      [44, 607, 0],
+    )
     const pair = keyPairFromSeed(tonKey)
     tonKey.fill(0)
     pair.secretKey.fill(0)
-    const ton = WalletContractV4.create({workchain:0,publicKey:pair.publicKey})
-    return {tonPublic:pair.publicKey.toString("hex"),ETH:eth,SOL:sol.address,TON:ton.address.toString({testOnly:true,bounceable:false})}
+    const ton = WalletContractV4.create({
+      workchain: 0,
+      publicKey: pair.publicKey,
+    })
+    return {
+      tonPublic: pair.publicKey.toString("hex"),
+      ETH: eth,
+      SOL: sol.address,
+      TON: ton.address.toString({ testOnly: true, bounceable: false }),
+    }
   } finally {
     root.wipePrivateData()
     seed.fill(0)
   }
 }
 
-function withEvmKey<T>(root:HDKey,action:(key:Uint8Array)=>T){
-  const child=root.derive("m/44'/60'/0'/0/0")
-  const key=child.privateKey
+function withEvmKey<T>(root: HDKey, action: (key: Uint8Array) => T) {
+  const child = root.derive("m/44'/60'/0'/0/0")
+  const key = child.privateKey
   child.wipePrivateData()
-  if(!key) throw new Error("Missing account")
+  if (!key) throw new Error("Missing account")
   try {
     return action(key)
   } finally {
@@ -48,16 +75,34 @@ function withEvmKey<T>(root:HDKey,action:(key:Uint8Array)=>T){
   }
 }
 
-export async function signTransfer(entropy:Uint8Array,from:string,to:`0x${string}`,value:bigint,gasPrice:bigint,nonce:number,gas=21000n,data?:Hex){
-  const seed=await mnemonicToSeedWebcrypto(words(entropy))
-  const root=HDKey.fromMasterSeed(seed)
+export async function signTransfer(
+  entropy: Uint8Array,
+  from: string,
+  to: `0x${string}`,
+  value: bigint,
+  gasPrice: bigint,
+  nonce: number,
+  gas = 21000n,
+  data?: Hex,
+) {
+  const seed = await mnemonicToSeedWebcrypto(words(entropy))
+  const root = HDKey.fromMasterSeed(seed)
   try {
-    const raw=await withEvmKey(root,key=>{
-      const signer=privateKeyToAccount(toHex(key))
-      if(signer.address!==from) throw new Error("Wrong account")
-      return signer.signTransaction({type:"legacy",chainId:11155111,to,value,gas,gasPrice,nonce,data})
+    const raw = await withEvmKey(root, (key) => {
+      const signer = privateKeyToAccount(toHex(key))
+      if (signer.address !== from) throw new Error("Wrong account")
+      return signer.signTransaction({
+        type: "legacy",
+        chainId: 11155111,
+        to,
+        value,
+        gas,
+        gasPrice,
+        nonce,
+        data,
+      })
     })
-    if(!legacyTransfer(raw)) throw new Error("Invalid signed transfer")
+    if (!legacyTransfer(raw)) throw new Error("Invalid signed transfer")
     return raw
   } finally {
     root.wipePrivateData()
@@ -65,20 +110,39 @@ export async function signTransfer(entropy:Uint8Array,from:string,to:`0x${string
   }
 }
 
-export function legacyTransfer(raw:Hex):raw is TransactionSerializedLegacy{
-  const tx=parseTransaction(raw)
-  return tx.chainId===11155111 && tx.type==="legacy" && Boolean(tx.to && tx.r && tx.s && (tx.gas===21000n && tx.value && !tx.data || tx.gas && tx.gas<=600000n && (tx.to.toLowerCase()===router.toLowerCase() || tx.to.toLowerCase()===usdc.toLowerCase()) && tx.data))
+export function legacyTransfer(raw: Hex): raw is TransactionSerializedLegacy {
+  const tx = parseTransaction(raw)
+  return (
+    tx.chainId === 11155111 &&
+    tx.type === "legacy" &&
+    Boolean(
+      tx.to &&
+      tx.r &&
+      tx.s &&
+      ((tx.gas === 21000n && tx.value && !tx.data) ||
+        (tx.gas &&
+          tx.gas <= 600000n &&
+          (tx.to.toLowerCase() === router.toLowerCase() ||
+            tx.to.toLowerCase() === usdc.toLowerCase()) &&
+          tx.data)),
+    )
+  )
 }
 
-export async function signTon(entropy:Uint8Array,tonPublic:string,plan:TonPlan){
-  const seed=await mnemonicToSeedWebcrypto(words(entropy))
+export async function signTon(
+  entropy: Uint8Array,
+  tonPublic: string,
+  plan: TonPlan,
+) {
+  const seed = await mnemonicToSeedWebcrypto(words(entropy))
   try {
-    const key=await deriveEd25519Path(Buffer.from(seed.buffer),[44,607,0])
-    const pair=keyPairFromSeed(key)
+    const key = await deriveEd25519Path(Buffer.from(seed.buffer), [44, 607, 0])
+    const pair = keyPairFromSeed(key)
     key.fill(0)
     try {
-      if(pair.publicKey.toString("hex")!==tonPublic) throw new Error("Account changed")
-      return await tonMessage(pair.publicKey,plan,pair.secretKey)
+      if (pair.publicKey.toString("hex") !== tonPublic)
+        throw new Error("Account changed")
+      return await tonMessage(pair.publicKey, plan, pair.secretKey)
     } finally {
       pair.secretKey.fill(0)
     }
