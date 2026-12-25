@@ -40,3 +40,13 @@ test("offline navigation does not cache the vault page", async ({
   await page.getByText("Повторить").click()
   await expect(page.getByText("Создать кошелёк")).toBeVisible()
 })
+
+test("exposes no payment routes without approved staging credentials", async ({
+  request,
+}) => {
+  const markets = await request.get("/api/markets")
+  expect(markets.status()).toBe(200)
+  expect(await markets.json()).toEqual([])
+  const session = await request.post("/api/checkout", { data: {} })
+  expect(session.status()).toBe(404)
+})

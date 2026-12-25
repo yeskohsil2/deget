@@ -46,6 +46,7 @@ test.runIf(process.env.TEST_DATABASE_URL)(
     try {
       await pool.query("CREATE SCHEMA " + schema)
       await pool.query(await readFile("migrations/001_fiat.sql", "utf8"))
+      await pool.query(await readFile("migrations/002_checkout.sql", "utf8"))
       const token = crypto.randomUUID()
       const order = await verifiedOrder(
         await signedEvent(token, new Date().toISOString()),
@@ -75,6 +76,20 @@ test.runIf(process.env.TEST_DATABASE_URL)(
           )
         ).rows,
       ).toEqual([{ balance: "0" }, { balance: "0" }])
+      const checkoutId = crypto.randomUUID()
+      await pool.query(
+        "INSERT INTO fiat_checkouts(id,direction,currency,wallet) VALUES($1,$2,$3,$4)",
+        [checkoutId, order.direction, order.currency, order.wallet],
+      )
+      const next = { ...order, id: crypto.randomUUID(), checkoutId }
+      await expect(
+        settle(db, { ...next, wallet: "different" }),
+      ).rejects.toThrow()
+      expect(await settle(db, next)).toBe("accepted")
+      expect(await settle(db, next)).toBe("duplicate")
+      await expect(
+        settle(db, { ...next, id: crypto.randomUUID() }),
+      ).rejects.toThrow()
       await expect(
         pool.query("UPDATE fiat_journal SET amount=2"),
       ).rejects.toThrow()

@@ -1,3 +1,4 @@
+import { Checkout } from "./checkout"
 import { Swap } from "./swap"
 import { Send } from "./send"
 import { Contacts, History } from "./records"
@@ -177,6 +178,7 @@ export function Portfolio({
               Заблокировать
             </button>
           </div>
+          {asset === "ETH" && <Checkout wallet={addresses.ETH} />}
           <h2>Активы</h2>
           <div className="list">
             {assets.map((token) => (

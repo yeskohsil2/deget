@@ -353,3 +353,10 @@ main:has(nav) {
   place-items: center;
   z-index: -1;
 }
+dialog a {
+  color: #54a7ff;
+  padding: 14px;
+}
+article > button {
+  margin-bottom: 16px;
+}

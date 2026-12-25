@@ -9,7 +9,11 @@ const claims = z.object({
   eventID: z.string(),
   webhookData: z.object({
     id: z.uuid(),
-    walletAddress: z.string().max(128),
+    partnerOrderId: z.uuid().optional(),
+    network: z.string().optional(),
+    cryptoCurrency: z.string().optional(),
+    walletAddress: z.string().max(128).optional(),
+    fromWalletAddress: z.string().max(128).optional(),
     status: z.enum(["COMPLETED", "REFUNDED", "FAILED"]),
     isBuyOrSell: z.enum(["BUY", "SELL"]),
     fiatCurrency: z.enum(["KZT", "RUB"]),
@@ -38,6 +42,14 @@ export async function verifiedOrder(body: unknown, token: string) {
     event.eventID !== "ORDER_" + order.status
   )
     throw new Error("Invalid event")
+  const wallet =
+    order.isBuyOrSell === "SELL" ? order.fromWalletAddress : order.walletAddress
+  if (
+    !wallet ||
+    (order.partnerOrderId &&
+      (order.network !== "ethereum" || order.cryptoCurrency !== "ETH"))
+  )
+    throw new Error("Mismatched asset")
   const [whole, fraction = ""] = order.fiatAmount.split(".")
   const amount = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"))
   if (amount <= 0n || amount > 9223372036854775807n)
@@ -46,7 +58,8 @@ export async function verifiedOrder(body: unknown, token: string) {
     id: order.id,
     amount,
     currency: order.fiatCurrency,
-    wallet: order.walletAddress,
+    wallet,
+    checkoutId: order.partnerOrderId,
     direction: order.isBuyOrSell,
     event: order.status,
   }
@@ -58,6 +71,24 @@ export async function settle(
 ) {
   const { id, amount, currency, wallet, direction, event } = order
   return db.transaction(async (tx) => {
+    if (order.checkoutId) {
+      const checkout =
+        await tx.execute(sql`SELECT order_id FROM fiat_checkouts WHERE id=${order.checkoutId} AND currency=${currency}
+        AND direction=${direction} AND lower(wallet)=lower(${wallet}) FOR UPDATE`)
+      if (
+        !checkout.rows.length ||
+        (checkout.rows[0].order_id && checkout.rows[0].order_id !== id)
+      )
+        throw new Error("Unknown checkout")
+      if (checkout.rows[0].order_id === null) {
+        await tx.execute(
+          sql`INSERT INTO fiat_orders(id,currency,direction,wallet,amount) VALUES(${id},${currency},${direction},${wallet},${amount.toString()})`,
+        )
+        await tx.execute(
+          sql`UPDATE fiat_checkouts SET order_id=${id} WHERE id=${order.checkoutId}`,
+        )
+      }
+    }
     const { rows } =
       await tx.execute(sql`SELECT state FROM fiat_orders WHERE id=${id} AND amount=${amount.toString()}
       AND currency=${currency} AND direction=${direction} AND wallet=${wallet} FOR UPDATE`)

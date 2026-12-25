@@ -7,8 +7,15 @@ export default defineConfig({
     viewport: { width: 375, height: 760 },
     launchOptions: { executablePath: process.env.CHROMIUM },
   },
-  webServer: {
-    command: "npm start -- -H 127.0.0.1",
-    url: "http://127.0.0.1:3000",
-  },
+  webServer: [
+    {
+      command: "npm run api",
+      url: "http://127.0.0.1:3100/health",
+      env: { TRANSAK_STAGING_ACCESS_TOKEN: "", TRANSAK_STAGING_API_KEY: "" },
+    },
+    {
+      command: "npm start -- -H 127.0.0.1",
+      url: "http://127.0.0.1:3000",
+    },
+  ],
 })

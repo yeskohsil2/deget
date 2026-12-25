@@ -10,7 +10,7 @@ const config: NextConfig = {
   async rewrites() {
     return [
       {
-        source: "/api/:action(balance|history|transfer|sol|ton|swap)",
+        source: "/api/:action(balance|history|transfer|sol|ton|swap|markets|checkout)",
         destination: "http://127.0.0.1:3100/api/:action",
       },
     ]
