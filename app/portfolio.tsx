@@ -1,3 +1,5 @@
+import { usesDevice } from "./device"
+import { vaultName } from "./vault"
 import { feedback, hapticSetting } from "./bridge"
 import { Icon, Token } from "./icons"
 import { History } from "./history"
@@ -86,9 +88,11 @@ async function loadBalance(asset: Asset, account: string, signal: AbortSignal) {
 export function Portfolio({
   addresses,
   lock,
+  upgrade,
 }: {
   addresses: Accounts
   lock: () => void
+  upgrade: () => void
 }) {
   const [asset, select] = useState<Asset>("ETH")
   const [tab, setTab] = useState("Кошелёк")
@@ -180,6 +184,14 @@ export function Portfolio({
       ) : tab === "Настройки" ? (
         <section className="settings">
           <h1>Настройки</h1>
+          {usesDevice(localStorage.getItem(vaultName) ?? "") ? (
+            <p>Защита включена · Код и ключ доступа</p>
+          ) : (
+            <button className="deviceOption" onClick={upgrade}>
+              <Icon name="face" />
+              Настроить вход по коду
+            </button>
+          )}
           <label>
             Валюта баланса
             <select

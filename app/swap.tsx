@@ -10,7 +10,9 @@ import {
   type GasPlan,
 } from "../shared/swap"
 import { signTransfer } from "./accounts"
-import { unseal, vaultName } from "./vault"
+import { unlock } from "./device"
+import { AccessInput } from "./access-input"
+import { vaultName } from "./vault"
 
 async function post(path: string, body: unknown): Promise<unknown> {
   const response = await fetch("/api/" + path, {
@@ -49,7 +51,7 @@ export function Swap({ from, pending }: { from: string; pending: () => void }) {
       await task()
     } catch {
       fail(
-        "Операция не прошла проверку. Проверьте баланс, пароль и обновите котировку.",
+        "Операция не прошла проверку. Проверьте баланс, способ входа и обновите котировку.",
       )
     } finally {
       wait(false)
@@ -59,7 +61,7 @@ export function Swap({ from, pending }: { from: string; pending: () => void }) {
   async function confirm(password: string, order: Quote, plan: GasPlan) {
     await navigator.locks.request(key, async () => {
       if (localStorage.getItem(key)) return pending()
-      const entropy = await unseal(
+      const entropy = await unlock(
         localStorage.getItem(vaultName) ?? "",
         password,
       )
@@ -225,13 +227,7 @@ export function Swap({ from, pending }: { from: string; pending: () => void }) {
                 void run(() => confirm(password, order, plan))
               }}
             >
-              <input
-                type="password"
-                required
-                name="password"
-                autoComplete="off"
-                placeholder="Пароль кошелька"
-              />
+              <AccessInput />
               {error && <p role="alert">{error}</p>}
               <button className="primary" disabled={busy}>
                 Подписать и отправить

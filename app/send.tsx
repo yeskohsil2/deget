@@ -22,7 +22,9 @@ import {
   getSignatureFromTransaction,
 } from "@solana/kit"
 import { signTransfer, legacyTransfer } from "./accounts"
-import { unseal, vaultName } from "./vault"
+import { unlock } from "./device"
+import { AccessInput } from "./access-input"
+import { vaultName } from "./vault"
 import { validDestination } from "./records"
 
 const simulation = z.object({
@@ -113,7 +115,7 @@ export function Send({
       await action()
     } catch {
       message(
-        "Проверка не прошла. Проверьте сеть, адрес и пароль. Если операция подписана, сначала проверьте её статус.",
+        "Проверка не прошла. Проверьте сеть, адрес и способ входа. Если операция подписана, сначала проверьте её статус.",
       )
     } finally {
       wait(false)
@@ -140,7 +142,7 @@ export function Send({
         remember(localStorage.getItem(storage))
         return
       }
-      const entropy = await unseal(
+      const entropy = await unlock(
         localStorage.getItem(vaultName) ?? "",
         password,
       )
@@ -319,14 +321,7 @@ export function Send({
               {formatUnits(plan.fee, asset === "USDC" ? 18 : decimals)}{" "}
               {asset === "USDC" ? "ETH" : asset}
             </p>
-            <input
-              required
-              type="password"
-              name="password"
-              placeholder="Пароль кошелька"
-              autoComplete="off"
-              aria-label="Пароль кошелька"
-            />
+            <AccessInput />
             <button className="primary" disabled={busy}>
               Подписать и отправить
             </button>

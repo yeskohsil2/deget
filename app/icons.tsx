@@ -1,6 +1,7 @@
 import type { Asset } from "./accounts"
 
 const paths = {
+  erase: "M9 5h12v14H9L2 12zM12 9l6 6m0-6-6 6",
   check: "M4 12l5 5L20 6",
   shield: "M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6",
   face: "M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M8 9v1m8-1v1m-4-1v4h-1m-3 2q4 4 8 0",

@@ -154,3 +154,9 @@ prettier 3.10.3 2026-12-14T03:00:08.820Z git+https://github.com/prettier/prettie
 ## Тактильный отклик
 
 [Telegram HapticFeedback](https://core.telegram.org/bots/webapps#hapticfeedback) с версии 6.1 через [web_app_trigger_haptic_feedback](https://core.telegram.org/api/web-events#web-app-trigger-haptic-feedback). В событии есть только вид отклика. Для браузеров с поддержкой [Navigator.vibrate](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate) используется короткая вибрация. iOS Safari может её не поддерживать. Пользователь может отключить отклик в настройках.
+
+## Код и ключ доступа
+
+Для новых записей пользователь может выбрать [платформенный аутентификатор](https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredential/isUserVerifyingPlatformAuthenticatorAvailable_static). [Создание](https://developer.mozilla.org/en-US/docs/Web/API/CredentialsContainer/create) и [чтение](https://developer.mozilla.org/en-US/docs/Web/API/CredentialsContainer/get) требуют userVerification. Результат [WebAuthn PRF](https://www.w3.org/TR/webauthn-3/#prf-extension) с отдельным контекстом объединяем с четырьмя цифрами до существующего Argon2id и AES-GCM. При отсутствии PRF не создаём запись на основе одного PIN. Без внешних SDK. Это локальное открытие хранилища, без авторизации Telegram или серверной сессии.
+
+В localStorage остаются идентификатор ключа доступа и зашифрованная запись с солью и IV. Системные ключи доступа могут синхронизироваться средствами ОС. Биометрия не передаётся приложению. Потеря ключа доступа или PIN требует восстановления фразой. Проверка в [Playwright CDP](https://playwright.dev/docs/api/class-cdpsession) через [виртуальный аутентификатор Chromium](https://chromedevtools.github.io/devtools-protocol/tot/WebAuthn/). Перед релизом нужны реальные устройства и независимая проверка безопасности.
