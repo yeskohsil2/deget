@@ -104,3 +104,9 @@ three 0.188.0 2026-12-21T05:03:45.873Z git+https://github.com/mrdoob/three.js.gi
 meshoptimizer 1.3.0 2026-09-25T15:42:07.109Z git+https://github.com/zeux/meshoptimizer.git https://github.com/zeux/meshoptimizer
 @gltf-transform/cli 4.5.1 2026-09-28T12:48:27.788Z github:donmccurdy/glTF-Transform
 prettier 3.10.3 2026-12-14T03:00:08.820Z git+https://github.com/prettier/prettier.git https://prettier.io
+
+## Telegram и офлайн-запуск
+
+Событие web_app_ready реализовано по [официальному мосту](https://telegram.org/js/telegram-web-app.js) для TelegramWebviewProxy, external.notify и веб-клиента с ограниченным targetOrigin. Скрипт Telegram не загружается. Данные запуска не отправляются в API. Для проверки с реальным ботом нужен HTTPS-адрес, настроенный в BotFather, и тест на обеих мобильных платформах.
+
+[Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers) обрабатывает только переходы на корень приложения. При сбое сети отвечает статичной страницей с кнопкой повтора. Балансы, запросы API и HTML приложения никогда не пишутся в Cache Storage. Офлайн-вход после перезагрузки не предусмотрен.

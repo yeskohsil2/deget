@@ -1,9 +1,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { notifyTelegram } from "./bridge"
+import { vaultName } from "./vault"
 import { Wallet } from "./wallet"
 
 export default function Home() {
+  const [notice, setNotice] = useState("")
   const [offline, setOffline] = useState(false)
   const [ready, setReady] = useState<boolean>()
   useEffect(() => {
@@ -13,15 +16,25 @@ export default function Home() {
     update()
     window.addEventListener("online", update)
     window.addEventListener("offline", update)
-    if (location.hash.includes("tgWebAppVersion=")) {
-      window.parent.postMessage(
-        JSON.stringify({ eventType: "web_app_ready" }),
-        "https://web.telegram.org",
-      )
+    function connect() {
+      try {
+        notifyTelegram(window)
+      } catch {
+        setNotice("Не удалось уведомить Telegram о запуске.")
+      }
+      if (
+        "serviceWorker" in navigator &&
+        process.env.NODE_ENV === "production"
+      ) {
+        void navigator.serviceWorker
+          .register("/sw.js")
+          .catch(() => setNotice("Запуск без сети недоступен."))
+      }
     }
+    connect()
     function checkDevice() {
       try {
-        localStorage.getItem("vault")
+        localStorage.getItem(vaultName)
         setReady(Boolean(window.crypto.subtle && navigator.locks))
       } catch {
         setReady(false)
@@ -35,6 +48,7 @@ export default function Home() {
   }, [])
   return (
     <>
+      {notice && <aside>{notice}</aside>}
       {offline && <aside role="status">Офлайн · сеть недоступна</aside>}
       {ready === undefined ? (
         <p>Проверяем устройство…</p>
