@@ -94,3 +94,23 @@ test("keeps the static cover with reduced motion", async ({ page }) => {
   await expect(page.locator(".artwork svg")).toBeVisible()
   await expect(page.locator(".artwork canvas")).toHaveCount(0)
 })
+
+test("enforces USDC precision before submitting a simulation", async ({
+  page,
+}) => {
+  const password = crypto.randomUUID()
+  await page.goto("/")
+  await page.getByText("Восстановить по фразе").click()
+  await page.locator("textarea").fill("abandon ".repeat(11) + "about")
+  for (const input of await page.locator("input").all())
+    await input.fill(password)
+  await page.getByText("Зашифровать").click()
+  await page.getByRole("button", { name: /USDC/ }).click()
+  await page.getByText("Отправить", { exact: true }).click()
+  await page
+    .getByLabel("Получатель")
+    .fill("0x1111111111111111111111111111111111111111")
+  await page.getByLabel("Сумма").fill("1.0000001")
+  await page.getByText("Симулировать").click()
+  await expect(page.getByRole("status")).toContainText("до 6")
+})

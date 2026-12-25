@@ -18,7 +18,7 @@ export function server() {
         const { asset, account } = request.body ?? {}
         if (
           typeof account !== "string" ||
-          !["ETH", "SOL", "TON"].includes(asset)
+          !["ETH", "USDC", "SOL", "TON"].includes(asset)
         )
           return reply.code(400).send()
         try {

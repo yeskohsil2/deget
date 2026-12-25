@@ -1,6 +1,7 @@
 import { createPublicClient, http, isAddress } from "viem"
 import { sepolia } from "viem/chains"
 import { address, createSolanaRpc } from "@solana/kit"
+import { tokenAbi, usdc } from "../shared/swap.ts"
 import { Address } from "@ton/core"
 
 export const ethereum = createPublicClient({
@@ -13,9 +14,16 @@ export const ethereum = createPublicClient({
 export const solana = createSolanaRpc("https://api.devnet.solana.com")
 
 export async function balance(asset: string, account: string) {
-  if (asset === "ETH" && isAddress(account)) {
+  if ((asset === "ETH" || asset === "USDC") && isAddress(account)) {
     if ((await ethereum.getChainId()) !== sepolia.id)
       throw new Error("Wrong chain")
+    if (asset === "USDC")
+      return ethereum.readContract({
+        address: usdc,
+        abi: tokenAbi,
+        functionName: "balanceOf",
+        args: [account],
+      })
     return ethereum.getBalance({ address: account })
   }
   if (asset === "SOL") {

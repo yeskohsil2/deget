@@ -6,6 +6,7 @@ export const usdc = "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
 export const weth = "0xfff9976782d46cc05630d1f6ebab18b2324d6b14"
 export const pools = [100, 500, 3000, 10000] as const
 export const tokenAbi = parseAbi([
+  "function transfer(address recipient,uint256 amount) returns (bool)",
   "function approve(address spender,uint256 amount) returns (bool)",
   "function allowance(address owner,address spender) view returns (uint256)",
   "function balanceOf(address account) view returns (uint256)",
@@ -91,4 +92,16 @@ export function swapCall(order: Quote): { to: Hex; value: bigint; data: Hex } {
       args: [BigInt(deadline), calls],
     }),
   }
+}
+
+export function tokenTransfer(to: Hex, value: bigint) {
+  return {
+    to: usdc,
+    value: 0n,
+    data: encodeFunctionData({
+      abi: tokenAbi,
+      functionName: "transfer",
+      args: [to, value],
+    }),
+  } as const
 }

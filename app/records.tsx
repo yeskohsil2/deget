@@ -1,12 +1,20 @@
 import { useState } from "react"
 import { z } from "zod"
-import { isAddress } from "viem"
+import { isAddress, formatUnits } from "viem"
 import { isAddress as isSolana } from "@solana/kit"
 import { Address } from "@ton/core"
 import { assets, networks, type Asset } from "./accounts"
 
 const transactions = z
-  .array(z.object({ id: z.string().max(128), time: z.string().nullable() }))
+  .array(
+    z.object({
+      id: z.string().max(128),
+      time: z.string().nullable(),
+      amount: z.string().regex(/^\d+$/).optional(),
+      status: z.boolean().optional(),
+      direction: z.enum(["in", "out", "self"]).optional(),
+    }),
+  )
   .max(10)
 export function History({ asset, account }: { asset: Asset; account: string }) {
   const [items, setItems] = useState<z.infer<typeof transactions>>()
@@ -34,19 +42,39 @@ export function History({ asset, account }: { asset: Asset; account: string }) {
   return (
     <section>
       <h1>История</h1>
-      <p>До 10 последних транзакций · {networks[asset]}</p>
+      <p>
+        {asset === "USDC"
+          ? "До 10 переводов среди 100 последних событий ERC-20"
+          : "До 10 последних транзакций"}{" "}
+        · {asset} · {networks[asset]}
+      </p>
       <button disabled={busy} onClick={load}>
         {busy ? "Загрузка…" : "Запросить по адресу"}
       </button>
       {status && <p role="alert">{status}</p>}
-      {items?.length === 0 && <p>Транзакций пока нет</p>}
-      {items?.map((item) => (
-        <div className="record" key={item.id}>
+      {items?.length === 0 && <p>В выборке нет операций</p>}
+      {items?.map((item, index) => (
+        <div className="record" key={item.id + index}>
           <p>
             {item.time
               ? new Date(item.time).toLocaleString("ru-RU")
               : "Дата неизвестна"}
           </p>
+          {item.status === false ? (
+            <p role="alert">Операция не выполнена</p>
+          ) : (
+            item.amount !== undefined && (
+              <p>
+                {item.direction === "self"
+                  ? "Себе"
+                  : item.direction === "in"
+                    ? "Получено"
+                    : "Отправлено"}{" "}
+                · {formatUnits(BigInt(item.amount), asset === "USDC" ? 6 : 18)}{" "}
+                {asset}
+              </p>
+            )
+          )}
           <code>{item.id}</code>
         </div>
       ))}
@@ -56,7 +84,8 @@ export function History({ asset, account }: { asset: Asset; account: string }) {
 
 export function validDestination(asset: Asset, value: string) {
   try {
-    if (asset === "ETH") return isAddress(value) && !/^0x0{40}$/.test(value)
+    if (asset === "ETH" || asset === "USDC")
+      return isAddress(value) && !/^0x0{40}$/.test(value)
     if (asset === "SOL") return isSolana(value) && value !== "1".repeat(32)
     return Address.parseFriendly(value).isTestOnly
   } catch {
@@ -129,7 +158,7 @@ export function Contacts() {
         <select name="asset" aria-label="Сеть">
           {assets.map((a) => (
             <option key={a} value={a}>
-              {networks[a]}
+              {a} · {networks[a]}
             </option>
           ))}
         </select>
@@ -155,7 +184,7 @@ export function Contacts() {
       {items.map((item, index) => (
         <details key={item.asset + item.address}>
           <summary>
-            {item.name} · {networks[item.asset]}
+            {item.name} · {item.asset} · {networks[item.asset]}
           </summary>
           <code>{item.address}</code>
           <button

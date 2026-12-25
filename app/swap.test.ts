@@ -1,3 +1,4 @@
+import { tokenTransfer } from "../shared/swap"
 import { expect, test } from "vitest"
 import { minimum, router, swapCall, usdc, type Quote } from "../shared/swap"
 import { signTransfer } from "./accounts"
@@ -33,4 +34,15 @@ test("limits the USDC approval and signs calls to the selected contracts", async
       ),
     ).resolves.toMatch(/^0x/)
   }
+})
+
+test("encodes the exact token amount and recipient without attaching ETH", () => {
+  const destination = "0x1111111111111111111111111111111111111111"
+  const amount = 9007199254740993n
+  const call = tokenTransfer(destination, amount)
+  expect(call.to).toBe(usdc)
+  expect(call.value).toBe(0n)
+  expect(call.data.slice(0, 10)).toBe("0xa9059cbb")
+  expect(call.data.slice(34, 74)).toBe(destination.slice(2))
+  expect(BigInt("0x" + call.data.slice(-64))).toBe(amount)
 })

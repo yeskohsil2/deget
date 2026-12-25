@@ -1,4 +1,4 @@
-import { router, usdc } from "../shared/swap.ts"
+import { router, usdc, tokenTransfer, tokenAbi } from "../shared/swap.ts"
 import {
   createWalletClient,
   http,
@@ -20,6 +20,11 @@ const sender = createWalletClient({
 const request = z
   .object({
     from: z.string(),
+    asset: z.enum(["USDC", "ETH"]).default("ETH"),
+    gas: z
+      .string()
+      .regex(/^[1-9]\d{0,5}$/)
+      .optional(),
     to: z.string(),
     value: z.string().regex(/^[1-9][0-9]{0,77}$/),
     gasPrice: z
@@ -60,7 +65,7 @@ export async function transfer(input: unknown) {
       hash: await sender.sendRawTransaction({ serializedTransaction: raw }),
     }
   }
-  const { from, to, value, gasPrice } = request.parse(input)
+  const { from, to, value, gasPrice, asset, gas } = request.parse(input)
   if (
     !isAddress(from) ||
     !isAddress(to) ||
@@ -75,16 +80,42 @@ export async function transfer(input: unknown) {
   ])
   if (code) throw new Error("Contract recipient")
   const rate = gasPrice ? BigInt(gasPrice) : price
-  if (balance < BigInt(value) + 21000n * rate) return { error: "funds" }
   if (rate < price || rate > price * 2n) throw new Error("Expired rate")
-  await ethereum.call({
+  const amount = BigInt(value)
+  if (asset === "USDC") {
+    const held = await ethereum.readContract({
+      address: usdc,
+      abi: tokenAbi,
+      functionName: "balanceOf",
+      args: [from],
+    })
+    if (held < amount) return { error: "funds" }
+  }
+  const call =
+    asset === "USDC" ? tokenTransfer(to, amount) : { to, value: amount }
+  const limit =
+    asset === "ETH"
+      ? 21000n
+      : gas
+        ? BigInt(gas)
+        : ((await ethereum.estimateGas({
+            account: from,
+            ...call,
+            gasPrice: rate,
+          })) *
+            12n) /
+          10n
+  if (limit > 250000n) throw new Error("Gas limit")
+  if (balance < call.value + limit * rate) return { error: "funds" }
+  const result = await ethereum.call({
     account: from,
-    to,
-    value: BigInt(value),
+    ...call,
     gasPrice: rate,
-    gas: 21000n,
+    gas: limit,
     nonce,
     blockTag: "pending",
   })
-  return { nonce, gasPrice: rate.toString() }
+  if (asset === "USDC" && (!result.data || BigInt(result.data) !== 1n))
+    throw new Error("Token transfer rejected")
+  return { nonce, gasPrice: rate.toString(), gas: limit.toString() }
 }

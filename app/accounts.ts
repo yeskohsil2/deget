@@ -16,11 +16,12 @@ import { deriveEd25519Path, keyPairFromSeed } from "@ton/crypto"
 import { WalletContractV4 } from "@ton/ton/dist/wallets/v4/WalletContractV4"
 import { words } from "./vault"
 
-export const assets = ["ETH", "SOL", "TON"] as const
+export const assets = ["ETH", "USDC", "SOL", "TON"] as const
 export type Asset = (typeof assets)[number]
 export type Accounts = Record<Asset, string> & { tonPublic: string }
 export const networks = {
   ETH: "Sepolia",
+  USDC: "Sepolia",
   SOL: "Solana Devnet",
   TON: "TON Testnet",
 }
@@ -53,6 +54,7 @@ export async function accounts(entropy: Uint8Array): Promise<Accounts> {
     })
     return {
       tonPublic: pair.publicKey.toString("hex"),
+      USDC: eth,
       ETH: eth,
       SOL: sol.address,
       TON: ton.address.toString({ testOnly: true, bounceable: false }),

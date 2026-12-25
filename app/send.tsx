@@ -1,3 +1,4 @@
+import { tokenTransfer } from "../shared/swap"
 import { useEffect, useRef, useState } from "react"
 import {
   formatUnits,
@@ -24,6 +25,10 @@ import { unseal, vaultName } from "./vault"
 import { validDestination } from "./records"
 
 const simulation = z.object({
+  gas: z
+    .string()
+    .regex(/^[1-9]\d{0,5}$/)
+    .refine((g) => BigInt(g) <= 250000n),
   gasPrice: z.string().regex(/^[1-9]\d{0,20}$/),
   nonce: z.number().int().nonnegative(),
 })
@@ -34,15 +39,15 @@ const solSimulation = z.object({
   data: z.string(),
 })
 type Plan = { value: string; expires: number; fee: bigint } & (
-  | { asset: "ETH"; to: Hex; evm: z.infer<typeof simulation> }
+  | { asset: "ETH" | "USDC"; to: Hex; evm: z.infer<typeof simulation> }
   | { asset: "SOL"; to: string; sol: z.infer<typeof solSimulation> }
   | { asset: "TON"; to: string; ton: TonPlan }
 )
 type Payment = { hash: string; raw: string }
-type Currency = "ETH" | "SOL" | "TON"
+type Currency = "ETH" | "USDC" | "SOL" | "TON"
 
 function identify(raw: string, asset: Currency) {
-  if (asset === "ETH") {
+  if (asset === "ETH" || asset === "USDC") {
     if (!isHex(raw) || !legacyTransfer(raw)) throw new Error("Invalid transfer")
     return keccak256(raw)
   }
@@ -54,7 +59,7 @@ function identify(raw: string, asset: Currency) {
 
 async function rpc(asset: Currency, data: Record<string, string>) {
   const response = await fetch(
-    asset === "ETH"
+    asset === "ETH" || asset === "USDC"
       ? "/api/transfer"
       : asset === "SOL"
         ? "/api/sol"
@@ -84,12 +89,12 @@ export function Send({
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const storage =
-    (asset === "ETH"
+    (asset === "ETH" || asset === "USDC"
       ? "sepolia.pending."
       : asset === "SOL"
         ? "devnet.pending."
         : "ton.testnet.pending.") + from
-  const decimals = asset === "ETH" ? 18 : 9
+  const decimals = asset === "ETH" ? 18 : asset === "USDC" ? 6 : 9
   const request = (data: Record<string, string>) => rpc(asset, data)
   const [plan, review] = useState<Plan>()
   const [pending, remember] = useState(() => localStorage.getItem(storage))
@@ -141,24 +146,36 @@ export function Send({
       try {
         const details = { from, to: tx.to, value: tx.value }
         let signed: Payment
-        if (tx.asset === "ETH") {
+        if ("evm" in tx) {
           const current = simulation.parse(
-            await request({ ...details, gasPrice: tx.evm.gasPrice }),
+            await request({
+              ...details,
+              asset: tx.asset,
+              gas: tx.evm.gas,
+              gasPrice: tx.evm.gasPrice,
+            }),
           )
           if (
             current.nonce !== tx.evm.nonce ||
+            current.gas !== tx.evm.gas ||
             current.gasPrice !== tx.evm.gasPrice
           )
             throw new Error("Expired")
           if (!ref.current?.open || document.hidden || Date.now() > tx.expires)
             return expire()
+          const call =
+            tx.asset === "USDC"
+              ? tokenTransfer(tx.to, BigInt(tx.value))
+              : { to: tx.to, value: BigInt(tx.value), data: undefined }
           const raw = await signTransfer(
             entropy,
             from,
-            tx.to,
-            BigInt(tx.value),
+            call.to,
+            call.value,
             BigInt(tx.evm.gasPrice),
             tx.evm.nonce,
+            BigInt(tx.evm.gas),
+            call.data,
           )
           signed = { raw, hash: keccak256(raw) }
         } else if (tx.asset === "SOL") {
@@ -234,8 +251,8 @@ export function Send({
           ×
         </button>
         <h2>
-          {asset === "ETH"
-            ? "ETH · Sepolia"
+          {asset === "ETH" || asset === "USDC"
+            ? asset + " · Sepolia"
             : asset === "SOL"
               ? "SOL · Devnet"
               : "TON · Testnet"}
@@ -256,7 +273,7 @@ export function Send({
                 onClick={() =>
                   execute(async () => {
                     if (
-                      asset === "ETH" &&
+                      (asset === "ETH" || asset === "USDC") &&
                       (!isHex(pending) ||
                         !legacyTransfer(pending) ||
                         (await recoverTransactionAddress({
@@ -295,8 +312,11 @@ export function Send({
               {formatUnits(BigInt(plan.value), decimals)} {asset}
             </b>
             <p>
-              {asset === "TON" ? "Оценка комиссии" : "Комиссия"}{" "}
-              {formatUnits(plan.fee, decimals)} {asset}
+              {asset === "TON" || asset === "USDC"
+                ? "Оценка комиссии"
+                : "Комиссия"}{" "}
+              {formatUnits(plan.fee, asset === "USDC" ? 18 : decimals)}{" "}
+              {asset === "USDC" ? "ETH" : asset}
             </p>
             <input
               required
@@ -327,7 +347,7 @@ export function Send({
               const amount = String(form.get("amount")).trim().replace(",", ".")
               if (
                 !validDestination(asset, to) ||
-                (asset === "ETH"
+                (asset === "ETH" || asset === "USDC"
                   ? to.toLowerCase() === from.toLowerCase()
                   : to === from)
               )
@@ -374,14 +394,19 @@ export function Send({
                   })
                   return
                 }
-                const data = await request({ from, to, value })
+                const data = await request({
+                  from,
+                  to,
+                  value,
+                  ...(asset === "ETH" || asset === "USDC" ? { asset } : {}),
+                })
                 if (
                   z.object({ error: z.literal("funds") }).safeParse(data)
                     .success
                 )
                   return message("Недостаточно средств для суммы и комиссии.")
                 const expires = Date.now() + 45000
-                if (asset === "ETH" && isAddress(to)) {
+                if ((asset === "ETH" || asset === "USDC") && isAddress(to)) {
                   const evm = simulation.parse(data)
                   review({
                     asset,
@@ -389,7 +414,7 @@ export function Send({
                     to,
                     value,
                     expires,
-                    fee: BigInt(evm.gasPrice) * 21000n,
+                    fee: BigInt(evm.gasPrice) * BigInt(evm.gas),
                   })
                 } else if (asset === "SOL") {
                   const sol = solSimulation.parse(data)
@@ -406,7 +431,7 @@ export function Send({
             }}
           >
             <p>
-              {asset === "ETH"
+              {asset === "ETH" || asset === "USDC"
                 ? "Только обычные адреса без контракта"
                 : asset === "SOL"
                   ? "Только адреса кошельков Solana Devnet"

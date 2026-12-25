@@ -125,7 +125,7 @@ export function Portfolio({
       ? "…"
       : value === undefined
         ? "—"
-        : formatUnits(value, token === "ETH" ? 18 : 9)
+        : formatUnits(value, token === "ETH" ? 18 : token === "USDC" ? 6 : 9)
   }
   return (
     <>
