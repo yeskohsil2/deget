@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { accounts,type Accounts } from "./accounts"
+import { Portfolio } from "./portfolio"
 import { Cover } from "./cover"
 import { restore, seal, unseal, vaultName, words } from "./vault"
 
@@ -8,6 +10,7 @@ type Step = "start"|"backup"|"verify"|"import"|"locked"|"open"
 
 export function Wallet(){
   const [step,change] = useState<Step>(()=>localStorage.getItem(vaultName)===null?"start":"locked")
+  const [addresses,setAddresses] = useState<Accounts>()
   const [error,fail] = useState("")
   const [busy,wait] = useState(false)
   const secret = useRef<Uint8Array<ArrayBuffer>|null>(null)
@@ -15,6 +18,7 @@ export function Wallet(){
   const epoch = useRef(0)
 
   function reset(){
+    setAddresses(undefined)
     epoch.current++
     secret.current?.fill(0)
     secret.current=null
@@ -62,20 +66,21 @@ export function Wallet(){
     form.reset()
     wait(true)
     try {
-      if(entropy){
+      if(!entropy) entropy=await unseal(localStorage.getItem(vaultName)??"",password)
+      const derived=await accounts(entropy)
+      if(!unlocking){
         const record=await seal(entropy,password)
         await navigator.locks.request(vaultName,()=>{
           if(generation!==epoch.current) return
           if(localStorage.getItem(vaultName)!==null) throw new Error("Vault exists")
           localStorage.setItem(vaultName,record)
         })
-      } else {
-        entropy=await unseal(localStorage.getItem(vaultName)??"",password)
+      
       }
       if(generation!==epoch.current || document.hidden) return
       secret.current?.fill(0)
-      secret.current=entropy
-      entropy=undefined
+      secret.current=null
+      setAddresses(derived)
       change("open")
     } catch {
       if(generation===epoch.current) fail(unlocking?"Неверный пароль или повреждены данные.":"Не удалось сохранить кошелёк. Проверьте место на устройстве.")
@@ -103,11 +108,7 @@ export function Wallet(){
     <button className="primary" onClick={()=>{show("");change("verify")}}>Проверить запись</button>
     <button onClick={reset}>Отменить</button>
   </section>
-  if(step==="open") return <section>
-    <h1>Кошелёк открыт</h1>
-    <p>При уходе со страницы или через пять минут кошелёк заблокируется.</p>
-    <button onClick={reset}>Заблокировать</button>
-  </section>
+  if(step==="open" && addresses) return <Portfolio addresses={addresses} lock={reset}/>
   const locked=step==="locked"
   return <form key={step} autoComplete="off" onSubmit={event=>{
     event.preventDefault()

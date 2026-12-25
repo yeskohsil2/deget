@@ -36,3 +36,22 @@
 [Scure BIP39](https://github.com/paulmillr/scure-bip39) использует английский список без дополнительной фразы. Шифруется исходная энтропия. [Argon2id](https://github.com/paulmillr/noble-hashes/blob/main/src/argon2.ts) по второму профилю [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106), 64 MiB, три прохода, четыре линии. Соль 16 байт, IV 12 байт, далее [AES-GCM](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/encrypt) с тегом 128 бит. Идентификатор версии и сети аутентифицирован. [Web Locks](https://developer.mozilla.org/en-US/docs/Web/API/LockManager/request) предотвращает перезапись из второй вкладки. Строки JS нельзя гарантированно стереть. Защита не распространяется на заражённое устройство, расширения и клавиатуру.
 - @noble/hashes 2.5.1 · 2026-12-18 · git+https://github.com/paulmillr/noble-hashes.git
 - @scure/bip39 2.5.0 · 2026-12-09 · git+https://github.com/paulmillr/scure-bip39.git
+- @types/qrcode 1.5.6 · 2025-10-24 · https://github.com/DefinitelyTyped/DefinitelyTyped.git
+- @ton/ton 16.3.0 · 2026-06-01 · git+https://github.com/ton-org/ton.git
+- @ton/crypto 4.0.2 · 2026-12-17 · git+https://github.com/ton-org/ton-crypto.git
+- qrcode 1.5.4 · 2024-08-05 · git://github.com/soldair/node-qrcode.git
+- @scure/bip32 2.5.0 · 2026-12-09 · git+https://github.com/paulmillr/scure-bip32.git
+- @noble/curves 2.5.2 · 2026-12-22 · git+https://github.com/paulmillr/noble-curves.git
+- @solana/kit 8.7.0 · 2026-12-18 · git+https://github.com/anza-xyz/kit.git
+- viem 2.58.15 · 2026-12-21 · https://github.com/wevm/viem.git
+- @ton/core 0.63.1 · 2026-02-11 · git+https://github.com/ton-org/ton-core.git
+- buffer 6.0.3 · 2020-11-23 · git://github.com/feross/buffer.git
+- zod 4.6.7 · 2026-10-12 · git+https://github.com/colinhacks/zod.git
+
+## Тестовые счета
+
+BIP39 без passphrase. ETH использует [BIP32](https://github.com/paulmillr/scure-bip32) m/44'/60'/0'/0/0 и [viem](https://github.com/wevm/viem/blob/main/src/accounts/utils/publicKeyToAddress.ts). Ed25519 через [SLIP-0010](https://github.com/satoshilabs/slips/blob/master/slip-0010.md) и [TON Crypto](https://github.com/ton-org/ton-crypto). Solana m/44'/501'/0'/0' через [Kit](https://solanakit.com/api/functions/createKeyPairSignerFromPrivateKeyBytes). TON m/44'/607'/0', [Wallet V4](https://github.com/ton-org/ton/blob/main/src/wallets/v4/WalletContractV4.ts), workchain 0, walletId 698983191, адрес testOnly без bounce. Импорт собственных мнемоник Tonkeeper не поддерживается. Для восстановления нужны указанные пути. Проверка публичных ключей нулевой BIP39 энтропии через Python hashlib, hmac и openssl pkey.
+
+Клиент запрашивает [Sepolia](https://viem.sh/docs/actions/public/getBalance), [Devnet](https://solana.com/docs/rpc/http/getbalance) и [TON Testnet](https://docs.ton.org/ecosystem/api/toncenter/v2/accounts/get-address-balance) только по нажатию. Сервер на порту 3100 запускается через npm run api, [Next rewrites](https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites) проксирует запрос. Ответ передаёт bigint как строку. [QR](https://github.com/soldair/node-qrcode) содержит только адрес. Для EVM и Solana сеть обязательно сверять отдельно.
+
+Уязвимость [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) устранена override Zod 4.6.7. Подключён отдельный модуль WalletContractV4. HTTP-клиенты TonClient4 и HttpApi зависят от API Zod 3, совместимость с 4 не гарантирована. Не использовать их без проверки миграции. ESLint 10 даёт peer warnings от импортируемых плагинов Next. Линт выполняется в CI-режиме без разрешённых предупреждений.
