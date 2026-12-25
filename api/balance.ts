@@ -4,7 +4,7 @@ import { address,createSolanaRpc } from "@solana/kit"
 import { Address } from "@ton/core"
 
 const ethereum = createPublicClient({chain:sepolia,transport:http("https://ethereum-sepolia-rpc.publicnode.com",{timeout:7000,retryCount:0})})
-const solana = createSolanaRpc("https://api.devnet.solana.com")
+export const solana = createSolanaRpc("https://api.devnet.solana.com")
 
 export async function balance(asset:string,account:string){
   if(asset==="ETH" && isAddress(account)){

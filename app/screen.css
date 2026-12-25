@@ -46,3 +46,10 @@ dialog canvas{margin:auto;max-width:100%;border-radius:16px}
 code{overflow-wrap:anywhere;user-select:all}
 .close{position:absolute;top:8px;right:8px;width:48px;font-size:24px;padding:0}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(50%)}}}
+nav{margin-top:auto;display:flex;background:#10151e;position:sticky;bottom:0;border-top:1px solid #293647;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:none;font-size:12px;padding:10px;color:#a7b4c5}
+nav svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;margin-bottom:4px}
+nav [aria-current]{color:#54a7ff}
+.record,details{background:#1c2532;border-radius:18px;padding:12px;overflow-wrap:anywhere}
+section form{display:grid;gap:8px}
+main:has(nav){padding-bottom:0}
