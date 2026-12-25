@@ -107,7 +107,6 @@ export function Swap({ from, pending }: { from: string; pending: () => void }) {
   return (
     <section>
       <h1>Обмен</h1>
-      <p>Uniswap V3 · Sepolia · тестовые токены</p>
       <form
         key={input}
         onSubmit={(event) => {

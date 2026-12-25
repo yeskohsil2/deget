@@ -1,4 +1,4 @@
-# Deget Wallet
+# Degen Wallet
 
 После каждого этапа проверяем типы, lint, unit, сборку, Playwright в production, секреты и аудит пакетов. Отдельный Conventional Commit и push в feat/deget-wallet. При сбое публикации сохраняем изменения локально. Никаких реальных денег до проверки безопасности.
 

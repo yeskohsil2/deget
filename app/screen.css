@@ -24,7 +24,6 @@ header {
   align-items: center;
   justify-content: space-between;
   padding-bottom: 16px;
-  border-bottom: 1px solid #293647;
 }
 header b {
   display: flex;
@@ -49,7 +48,7 @@ small {
 section {
   margin: auto 0;
   display: grid;
-  gap: 15px;
+  gap: 16px;
   min-width: 0;
 }
 svg {
@@ -77,7 +76,7 @@ summary,
 button {
   cursor: pointer;
   min-height: 52px;
-  padding: 14px;
+  padding: 16px;
 }
 button,
 input,
@@ -85,7 +84,7 @@ textarea,
 select {
   width: 100%;
   font: inherit;
-  padding: 14px;
+  padding: 16px;
   border: 1px solid #293647;
   border-radius: 16px;
   background: #1c2532;
@@ -162,88 +161,6 @@ article {
   text-align: center;
   min-width: 0;
 }
-article h1 {
-  font-size: 40px;
-  margin: 8px 0 24px;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-.actions {
-  display: flex;
-  justify-content: space-evenly;
-  margin-bottom: 28px;
-}
-.actions button {
-  font-size: 12px;
-  background: none;
-  border: none;
-  padding: 2px;
-  width: auto;
-  font-weight: 500;
-}
-.actions svg {
-  width: 48px;
-  height: 48px;
-  display: block;
-  background: #293647;
-  border-radius: 50%;
-  padding: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-h2 {
-  font-size: 18px;
-  margin: 0;
-}
-article h2 {
-  text-align: left;
-  margin-bottom: 10px;
-}
-.list {
-  border-radius: 20px;
-  overflow: hidden;
-  margin-bottom: 16px;
-}
-.list button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 0;
-  border-radius: 0;
-  padding: 12px;
-  text-align: left;
-}
-.list button:focus-visible {
-  outline-offset: -3px;
-}
-.list button[aria-pressed="true"] strong {
-  background: #54a7ff;
-  color: #10151e;
-}
-strong {
-  flex: none;
-  width: 40px;
-  line-height: 40px;
-  background: #293647;
-  text-align: center;
-  border-radius: 50%;
-}
-em,
-article p {
-  display: block;
-  color: #a7b4c5;
-  font: 400 13px/1.4 system-ui;
-}
-.list b {
-  margin-left: auto;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-  text-align: right;
-  max-width: 45%;
-}
 dialog {
   margin: auto auto 0;
   background: #1c2532;
@@ -290,7 +207,7 @@ nav {
   background: #10151e;
   position: sticky;
   bottom: 0;
-  border-top: 1px solid #293647;
+
   padding-bottom: env(safe-area-inset-bottom);
 }
 nav button {
@@ -300,23 +217,12 @@ nav button {
   padding: 10px;
   color: #a7b4c5;
 }
-nav svg {
-  display: block;
-  width: 23px;
-  height: 23px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linejoin: round;
-  margin-bottom: 4px;
-}
 nav [aria-current] {
   color: #54a7ff;
 }
-.record,
 details {
   background: #1c2532;
-  border-radius: 18px;
+  border-radius: 20px;
   padding: 12px;
   overflow-wrap: anywhere;
 }
@@ -326,16 +232,6 @@ section form {
 }
 main:has(nav) {
   padding-bottom: 0;
-}
-@media (max-width: 390px) {
-  .actions button {
-    font-size: 11px;
-    padding: 1px;
-  }
-  .actions {
-    flex-wrap: wrap;
-    gap: 8px 2px;
-  }
 }
 .artwork {
   height: min(32dvh, 278px);
@@ -355,8 +251,276 @@ main:has(nav) {
 }
 dialog a {
   color: #54a7ff;
-  padding: 14px;
+  padding: 16px;
 }
-article > button {
-  margin-bottom: 16px;
+
+html:has(article) {
+  overscroll-behavior-y: contain;
+}
+main:has(nav) {
+  padding-top: calc(12px + env(safe-area-inset-top));
+}
+main:has(nav) header {
+  display: none;
+}
+main:has(nav) > section {
+  margin: 8px 0;
+  text-align: left;
+}
+.glyph {
+  flex: none;
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin: 0 auto;
+}
+.toolbar,
+.actions,
+article h2,
+.list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toolbar button,
+.actions button {
+  background: none;
+  border: 0;
+  width: auto;
+  padding: 0;
+  color: #95a3b6;
+}
+.toolbar button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.toolbar .chip {
+  background: #293342;
+  border-radius: 24px;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 36px;
+  font-size: 14px;
+}
+.chip .glyph {
+  width: 16px;
+  height: 16px;
+}
+.chip .glyph:last-child {
+  color: #acb6c4;
+}
+article h1 {
+  font-size: 44px;
+  margin: 40px 0 28px;
+  letter-spacing: -0.04em;
+}
+.actions {
+  margin: 0 -8px 36px;
+}
+.actions button {
+  font-size: clamp(10px, 3vw, 13px);
+  letter-spacing: -0.025em;
+  font-weight: 550;
+  width: 20%;
+}
+.actions .glyph,
+.feed .list .glyph {
+  background: #1d2734;
+  color: white;
+  border-radius: 50%;
+  padding: 10px;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 8px;
+}
+h2 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+article > h2 {
+  margin: 0 0 12px;
+}
+article h2 span,
+em,
+.feed > div > h2,
+.feed [role="status"] {
+  color: #96a3b5;
+  font-size: 14px;
+  font-weight: 450;
+  font-style: normal;
+}
+.list {
+  border-radius: 20px;
+  overflow: hidden;
+}
+.list button {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  padding: 16px;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.025em;
+}
+.list button + button:before {
+  content: "";
+  position: absolute;
+  left: 72px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: #293342;
+}
+.list button:focus-visible {
+  outline-offset: -3px;
+}
+.token {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.token svg {
+  display: block;
+  margin: 0;
+}
+.token span {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #1c2532;
+  border-radius: 50%;
+}
+dialog .token {
+  margin: auto;
+}
+dialog b,
+dialog h2 {
+  overflow-wrap: anywhere;
+}
+.list b {
+  margin-left: auto;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  max-width: 44%;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+em {
+  display: block;
+  line-height: 20px;
+  letter-spacing: 0;
+}
+nav {
+  margin-inline: -16px;
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  z-index: 1;
+}
+nav button {
+  padding: 4px 0;
+  font-size: 11px;
+  font-weight: 550;
+}
+nav .glyph {
+  margin-bottom: 4px;
+}
+.feed,
+.settings {
+  padding-top: 8px;
+}
+.feed h1,
+.settings h1,
+main:has(nav) > section h1 {
+  font-size: 28px;
+  letter-spacing: -0.035em;
+}
+.feed > div > h2 {
+  margin: 24px 0 8px;
+  font-weight: 600;
+}
+.feed .list .glyph {
+  background: #293647;
+  margin: 0;
+  width: 40px;
+  height: 40px;
+}
+.feed .list button {
+  padding: 12px;
+  gap: 8px;
+  font-size: 15px;
+}
+.feed .list button + button:before {
+  left: 60px;
+}
+.income {
+  color: #36ce91;
+}
+.feed [role="status"],
+.feed > p,
+.feed > button,
+article > p {
+  margin-top: 16px;
+}
+.settings details {
+  padding: 0 16px;
+}
+.settings summary {
+  padding: 16px 0;
+}
+.close {
+  border: 0;
+  min-height: 44px;
+  width: 44px;
+  border-radius: 50%;
+  background: transparent;
+  color: #a7b4c5;
+}
+@media (max-width: 355px) {
+  .list button,
+  .feed .list button {
+    padding: 12px 8px;
+    font-size: 13px;
+    gap: 8px;
+  }
+  em {
+    font-size: 12px;
+  }
+  nav button {
+    font-size: 10px;
+  }
+}
+.quantity {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feed .list b {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 4px;
+}
+.feed .list b em {
+  grid-column: 1/-1;
+}
+.feed .list button > span {
+  flex: none;
+}
+article {
+  flex: 1;
 }

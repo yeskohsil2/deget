@@ -1,4 +1,4 @@
-declare module "deget-meshopt" {
+declare module "degen-meshopt" {
   export const MeshoptDecoder: {
     supported: boolean
     ready: Promise<void>

@@ -1,4 +1,4 @@
-import { MeshoptDecoder } from "deget-meshopt"
+import { MeshoptDecoder } from "degen-meshopt"
 import { Canvas } from "@react-three/fiber"
 import { Environment, Instance, Instances, useGLTF } from "@react-three/drei"
 import { Suspense, useCallback, useEffect, useState } from "react"

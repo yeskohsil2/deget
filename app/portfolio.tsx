@@ -1,8 +1,10 @@
+import { Icon, Token } from "./icons"
+import { History } from "./history"
 import { Checkout } from "./checkout"
 import { Swap } from "./swap"
 import { Send } from "./send"
-import { Contacts, History } from "./records"
-import { useEffect, useRef, useState } from "react"
+import { Contacts } from "./records"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { formatUnits } from "viem"
 import { toCanvas } from "qrcode"
 import { assets, networks, type Accounts, type Asset } from "./accounts"
@@ -34,7 +36,7 @@ function Receive({
           onClick={() => dialog.current?.close()}
           aria-label="Закрыть"
         >
-          ×
+          <Icon name="close" />
         </button>
         <h2>Получить {asset}</h2>
         <p>Только {networks[asset]}</p>
@@ -87,15 +89,24 @@ export function Portfolio({
   lock: () => void
 }) {
   const [asset, select] = useState<Asset>("ETH")
-  const [tab, navigate] = useState("Кошелёк")
+  const [tab, setTab] = useState("Кошелёк")
+  const [hidden, hide] = useState(false)
+  const [currency, setCurrency] = useState("₸")
+  const detail = useRef<HTMLDialogElement>(null)
+  const start = useRef<number | null>(null)
+  const [pull, setPull] = useState(0)
+  function navigate(label: string) {
+    setTab(label)
+    window.scrollTo(0, 0)
+  }
   const [receive, open] = useState(false)
   const [send, showSend] = useState(false)
   const [balances, setBalances] = useState<Partial<Record<Asset, bigint>>>({})
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const request = useRef<AbortController | null>(null)
-  useEffect(() => () => request.current?.abort(), [])
-  async function refresh() {
+
+  const refresh = useCallback(async () => {
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
@@ -119,14 +130,23 @@ export function Portfolio({
       setBalances(next)
       setLoading(false)
     }
-  }
+  }, [addresses])
+  useEffect(() => {
+    const id = window.setTimeout(() => void refresh(), 0)
+    return () => {
+      window.clearTimeout(id)
+      request.current?.abort()
+    }
+  }, [refresh])
   function amount(token: Asset) {
     const value = balances[token]
-    return loading
-      ? "…"
-      : value === undefined
-        ? "—"
-        : formatUnits(value, token === "ETH" ? 18 : token === "USDC" ? 6 : 9)
+    return hidden
+      ? "••••"
+      : loading
+        ? "…"
+        : value === undefined
+          ? "—"
+          : formatUnits(value, token === "ETH" ? 18 : token === "USDC" ? 6 : 9)
   }
   return (
     <>
@@ -140,70 +160,183 @@ export function Portfolio({
           }}
         />
       ) : tab === "История" ? (
-        <History asset={asset} account={addresses[asset]} />
+        <History addresses={addresses} />
       ) : tab === "Адреса" ? (
         <Contacts />
+      ) : tab === "Настройки" ? (
+        <section className="settings">
+          <h1>Настройки</h1>
+          <label>
+            Валюта баланса
+            <select
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+            >
+              <option value="₸">Казахстанский тенге</option>
+              <option value="₽">Российский рубль</option>
+              <option value="$">Доллар США</option>
+            </select>
+          </label>
+          <button onClick={lock}>Заблокировать</button>
+          <details>
+            <summary>Тестовые сети</summary>
+            <p>
+              ETH и USDC · Sepolia, SOL · Solana Devnet, TON · TON Testnet. Для
+              тестовых активов нет рыночных цен. Прочерки обозначают недоступные
+              данные о цене, изменении за 24 часа и стоимости.
+            </p>
+            <p>
+              Для EVM доступны переводы на обычные адреса, для Solana — на
+              адреса кошельков, для TON — без комментария. Обмен через Uniswap
+              V3 в Sepolia.
+            </p>
+          </details>
+          <details>
+            <summary>Конфиденциальность</summary>
+            <p>
+              При загрузке балансов и истории публичные адреса передаются через
+              сервер узлам сетей и индексаторам. Имена и адреса контактов
+              хранятся на устройстве без шифрования.
+            </p>
+          </details>
+          <details>
+            <summary>Покупка и продажа</summary>
+            <p>
+              Transak в тестовом режиме. Не используйте настоящие деньги или
+              документы. Провайдер получает IP и при покупке адрес получения.
+              Курс, комиссия и проверка личности доступны у провайдера.
+            </p>
+          </details>
+        </section>
       ) : (
-        <article>
-          <p>{networks[asset]}</p>
-          <h1>
-            {amount(asset)} {asset}
-          </h1>
-          <div className="actions">
-            {
-              <button onClick={() => showSend(true)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 21V4m-7 7 7-7 7 7" />
-                </svg>
-                Отправить
-              </button>
-            }
-            <button onClick={() => open(true)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3v17m-7-7 7 7 7-7" />
-              </svg>
-              Получить
+        <article
+          onTouchStart={(e) => {
+            start.current =
+              window.scrollY === 0 && e.touches.length === 1
+                ? e.touches[0].clientY
+                : null
+          }}
+          onTouchMove={(e) => {
+            if (start.current !== null)
+              setPull(Math.max(0, e.touches[0].clientY - start.current))
+          }}
+          onTouchCancel={() => {
+            setPull(0)
+            start.current = null
+          }}
+          onTouchEnd={() => {
+            if (pull >= 72 && !loading && window.scrollY === 0) void refresh()
+            start.current = null
+            setPull(0)
+          }}
+        >
+          <div className="toolbar">
+            <button
+              aria-label={hidden ? "Показать баланс" : "Скрыть баланс"}
+              onClick={() => hide(!hidden)}
+            >
+              <Icon name={hidden ? "hidden" : "eye"} />
             </button>
-            <button onClick={refresh} disabled={loading}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6" />
-              </svg>
-              Обновить
+            <button className="chip" onClick={() => navigate("Настройки")}>
+              <Icon name="Кошелёк" />
+              Degen Wallet
+              <Icon name="down" />
             </button>
-            <button onClick={lock}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="5" y="10" width="14" height="11" rx="3" />
-                <path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2" />
-              </svg>
-              Заблокировать
+            <button
+              aria-label="Открыть настройки"
+              onClick={() => navigate("Настройки")}
+            >
+              <Icon name="Настройки" />
             </button>
           </div>
-          {asset === "ETH" && <Checkout wallet={addresses.ETH} />}
-          <h2>Активы</h2>
-          <div className="list">
+          {pull > 16 && (
+            <p>{pull >= 72 ? "Отпустите для обновления" : "Потяните вниз"}</p>
+          )}
+          <h1 aria-label="Общий баланс">{hidden ? "••••" : currency + " —"}</h1>
+          <div className="actions">
+            <button onClick={() => showSend(true)}>
+              <Icon name="Отправить" />
+              Отправить
+            </button>
+            <button onClick={() => open(true)}>
+              <Icon name="Получить" />
+              Получить
+            </button>
+            <button onClick={() => navigate("Обмен")}>
+              <Icon name="Обменять" />
+              Обменять
+            </button>
+            <Checkout wallet={addresses.ETH} />
+          </div>
+          <h2>
+            Активы{" "}
+            <span>
+              {networks[asset]} · {asset}
+            </span>
+          </h2>
+          <div className="list" aria-busy={loading}>
             {assets.map((token) => (
               <button
                 key={token}
-                aria-pressed={token === asset}
-                onClick={() => select(token)}
+                aria-pressed={asset === token}
+                onClick={() => {
+                  select(token)
+                  detail.current?.showModal()
+                }}
               >
-                <strong>{token[0]}</strong>
+                <Token asset={token} />
                 <span>
-                  {token}
-                  <em>{networks[token]}</em>
+                  {
+                    {
+                      ETH: "Ethereum",
+                      USDC: "USDC",
+                      SOL: "Solana",
+                      TON: "Toncoin",
+                    }[token]
+                  }
+                  <em aria-label="Цена и изменение за 24 часа">—  —</em>
                 </span>
-                <b>{amount(token)}</b>
+                <b>
+                  <span className="quantity">{amount(token)}</span>
+                  <em>—</em>
+                </b>
               </button>
             ))}
           </div>
-          {failed && (
-            <p role="alert">Не все сети ответили. Повторите обновление.</p>
-          )}
-          <p>
-            {loading
-              ? "Получаем балансы…"
-              : "При обновлении публичные адреса передаются узлам тестовых сетей через сервер кошелька."}
-          </p>
+          {failed && <p role="alert">Часть балансов недоступна</p>}
+          <dialog ref={detail}>
+            <section>
+              <button
+                className="close"
+                onClick={() => detail.current?.close()}
+                aria-label="Закрыть"
+              >
+                <Icon name="close" />
+              </button>
+              <Token asset={asset} />
+              <h2>
+                {amount(asset)} {asset}
+              </h2>
+              <p>{networks[asset]}</p>
+              <button
+                className="primary"
+                onClick={() => {
+                  detail.current?.close()
+                  showSend(true)
+                }}
+              >
+                Отправить
+              </button>
+              <button
+                onClick={() => {
+                  detail.current?.close()
+                  open(true)
+                }}
+              >
+                Получить
+              </button>
+            </section>
+          </dialog>
           {send && (
             <Send
               tonPublic={addresses.tonPublic}
@@ -222,27 +355,18 @@ export function Portfolio({
         </article>
       )}
       <nav>
-        {["Кошелёк", "История", "Адреса", "Обмен"].map((label, index) => (
-          <button
-            key={label}
-            aria-current={tab === label ? "page" : undefined}
-            onClick={() => navigate(label)}
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path
-                d={
-                  [
-                    "M3 7h18v13H3V7l14-4v4m4 5h-6v4h6",
-                    "M3 12a9 9 0 1 0 3-6L3 9m0-5v5h5m4-2v6l4 2",
-                    "M5 3h15v18H5zM3 7h3m-3 5h3m-3 5h3m5-7a2 2 0 1 0 4 0a2 2 0 1 0-4 0m-2 7q4-6 8 0",
-                    "M3 7h18l-5-5m5 15H3l5 5",
-                  ][index]
-                }
-              />
-            </svg>
-            {label}
-          </button>
-        ))}
+        {(["Кошелёк", "История", "Адреса", "Обмен", "Настройки"] as const).map(
+          (label) => (
+            <button
+              key={label}
+              aria-current={tab === label ? "page" : undefined}
+              onClick={() => navigate(label)}
+            >
+              <Icon name={label === "Обмен" ? "Обменять" : label} />
+              {label}
+            </button>
+          ),
+        )}
       </nav>
     </>
   )

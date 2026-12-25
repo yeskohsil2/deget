@@ -1,3 +1,4 @@
+import { Icon } from "./icons"
 import { useEffect, useRef, useState } from "react"
 import { z } from "zod"
 
@@ -84,12 +85,25 @@ export function Checkout({ wallet }: { wallet: string }) {
       active.current = false
     }
   }
-  if (!routes.length) return null
+  const [direction, setDirection] = useState<Market["direction"]>("BUY")
+  const available = routes.filter((item) => item.direction === direction)
   return (
     <>
-      <button onClick={() => sheet.current?.showModal()}>
-        Купить или продать ETH
-      </button>
+      {(["BUY", "SELL"] as const).map((side) => {
+        const label = side === "BUY" ? "Купить" : "Продать"
+        return (
+          <button
+            key={side}
+            onClick={() => {
+              setDirection(side)
+              sheet.current?.showModal()
+            }}
+          >
+            <Icon name={label} />
+            {label}
+          </button>
+        )
+      })}
       <dialog
         ref={sheet}
         aria-label="Фиат"
@@ -103,13 +117,10 @@ export function Checkout({ wallet }: { wallet: string }) {
         }}
       >
         <section>
-          <h2>Transak · Тестовый режим</h2>
-          <p>
-            Только Sepolia. Курс, комиссии и проверка личности — на сайте
-            провайдера. Не используйте реальные деньги и документы.
-          </p>
+          <h2>{direction === "BUY" ? "Купить" : "Продать"} ETH</h2>
+          {!available.length && <p>Сейчас недоступно</p>}
           {!choice &&
-            routes.map((item) => (
+            available.map((item) => (
               <button
                 key={item.country + item.direction}
                 onClick={() => select(item)}
@@ -127,11 +138,6 @@ export function Checkout({ wallet }: { wallet: string }) {
                 {choice.currency}
               </b>
               <code>{wallet}</code>
-              <p>
-                {choice.direction === "BUY"
-                  ? "Передадим Transak ваш IP и адрес получения."
-                  : "Передадим провайдеру ваш IP. Отправляйте только тестовые ETH с указанного адреса."}
-              </p>
               {status && <p role="status">{status}</p>}
               {url ? (
                 <a

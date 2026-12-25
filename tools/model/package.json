@@ -1,8 +1,8 @@
 {
-  "name": "deget-model-tools",
+  "name": "degen-model-tools",
   "version": "1.0.0",
   "scripts": {
-    "build": "blender -b --factory-startup --python-exit-code 1 -P coin.py && gltf-transform meshopt deget.glb ../../public/coin.glb && gltfjsx ../../public/coin.glb -t -o generated.tsx"
+    "build": "blender -b --factory-startup --python-exit-code 1 -P coin.py && gltf-transform meshopt degen.glb ../../public/coin.glb && gltfjsx ../../public/coin.glb -t -o generated.tsx"
   },
   "license": "ISC",
   "type": "commonjs",

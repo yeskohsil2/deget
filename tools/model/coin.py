@@ -56,7 +56,7 @@ bpy.ops.object.convert(target="MESH")
 finish("Mark",silver,.012)
 bpy.context.object.location.z = .155
 
-bpy.ops.export_scene.gltf(filepath=str(folder/"deget.glb"),export_format="GLB",export_yup=False)
+bpy.ops.export_scene.gltf(filepath=str(folder/"degen.glb"),export_format="GLB",export_yup=False)
 image = bpy.data.images.new("Softboxes",width=256,height=128,float_buffer=True)
 pixels = []
 for y in range(128):

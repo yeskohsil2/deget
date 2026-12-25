@@ -10,9 +10,9 @@ export function server() {
   const api = Fastify({ logger: false })
   api.get("/health", async () => ({ status: "ok", environment: "testnet" }))
   for (const route of ["balance", "history"]) {
-    api.post<{ Body: { asset: string; account: string } }>(
+    api.post<{ Body: { asset: string; account: string; cursor?: string } }>(
       "/api/" + route,
-      { bodyLimit: 512 },
+      { bodyLimit: route === "history" ? 3000 : 512 },
       async (request, reply) => {
         reply.header("Cache-Control", "no-store")
         const { asset, account } = request.body ?? {}
@@ -22,7 +22,17 @@ export function server() {
         )
           return reply.code(400).send()
         try {
-          if (route === "history") return await history(asset, account)
+          if (route === "history") {
+            const cursor = request.body.cursor
+            if (
+              cursor !== undefined &&
+              (typeof cursor !== "string" || cursor.length > 2048)
+            )
+              return reply.code(400).send()
+            const page = await history(asset, account, cursor)
+            if (page.next) reply.header("x-next", page.next)
+            return page.items
+          }
           return { amount: (await balance(asset, account)).toString() }
         } catch {
           return reply.code(503).send()

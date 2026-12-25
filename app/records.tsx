@@ -1,86 +1,9 @@
 import { useState } from "react"
 import { z } from "zod"
-import { isAddress, formatUnits } from "viem"
+import { isAddress } from "viem"
 import { isAddress as isSolana } from "@solana/kit"
 import { Address } from "@ton/core"
 import { assets, networks, type Asset } from "./accounts"
-
-const transactions = z
-  .array(
-    z.object({
-      id: z.string().max(128),
-      time: z.string().nullable(),
-      amount: z.string().regex(/^\d+$/).optional(),
-      status: z.boolean().optional(),
-      direction: z.enum(["in", "out", "self"]).optional(),
-    }),
-  )
-  .max(10)
-export function History({ asset, account }: { asset: Asset; account: string }) {
-  const [items, setItems] = useState<z.infer<typeof transactions>>()
-  const [status, setStatus] = useState("")
-  const [busy, setBusy] = useState(false)
-  async function load() {
-    setBusy(true)
-    setStatus("")
-    setItems(undefined)
-    try {
-      const response = await fetch("/api/history", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ asset, account }),
-        signal: AbortSignal.timeout(15000),
-      })
-      if (!response.ok) throw new Error("Unavailable")
-      setItems(transactions.parse(await response.json()))
-    } catch {
-      setStatus("Не удалось получить историю. Повторите запрос.")
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <section>
-      <h1>История</h1>
-      <p>
-        {asset === "USDC"
-          ? "До 10 переводов среди 100 последних событий ERC-20"
-          : "До 10 последних транзакций"}{" "}
-        · {asset} · {networks[asset]}
-      </p>
-      <button disabled={busy} onClick={load}>
-        {busy ? "Загрузка…" : "Запросить по адресу"}
-      </button>
-      {status && <p role="alert">{status}</p>}
-      {items?.length === 0 && <p>В выборке нет операций</p>}
-      {items?.map((item, index) => (
-        <div className="record" key={item.id + index}>
-          <p>
-            {item.time
-              ? new Date(item.time).toLocaleString("ru-RU")
-              : "Дата неизвестна"}
-          </p>
-          {item.status === false ? (
-            <p role="alert">Операция не выполнена</p>
-          ) : (
-            item.amount !== undefined && (
-              <p>
-                {item.direction === "self"
-                  ? "Себе"
-                  : item.direction === "in"
-                    ? "Получено"
-                    : "Отправлено"}{" "}
-                · {formatUnits(BigInt(item.amount), asset === "USDC" ? 6 : 18)}{" "}
-                {asset}
-              </p>
-            )
-          )}
-          <code>{item.id}</code>
-        </div>
-      ))}
-    </section>
-  )
-}
 
 export function validDestination(asset: Asset, value: string) {
   try {
@@ -133,9 +56,6 @@ export function Contacts() {
   return (
     <section>
       <h1>Адреса</h1>
-      <p>
-        Публичные адреса и имена хранятся на этом устройстве без шифрования.
-      </p>
       <form
         onSubmit={(event) => {
           event.preventDefault()

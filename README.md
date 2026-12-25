@@ -1,4 +1,4 @@
-# Deget Wallet
+# Degen Wallet
 
 Локальный тестовый кошелёк для Sepolia, Solana Devnet и TON Testnet. Не импортируйте рабочие фразы. Не используйте реальные средства.
 

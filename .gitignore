@@ -8,4 +8,4 @@ test-results/
 *.tsbuildinfo
 
 tools/model/generated.tsx
-tools/model/deget.glb
+tools/model/degen.glb

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Deget Wallet",
-    short_name: "Deget",
+    name: "Degen Wallet",
+    short_name: "Degen",
     start_url: "/",
     display: "standalone",
     background_color: "#10151e",

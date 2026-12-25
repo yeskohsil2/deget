@@ -3,7 +3,7 @@ import type { NextConfig } from "next"
 const config: NextConfig = {
   turbopack: {
     resolveAlias: {
-      "deget-meshopt":
+      "degen-meshopt":
         "./node_modules/meshoptimizer/meshopt_decoder_reference.js",
     },
   },

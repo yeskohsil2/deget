@@ -1,3 +1,4 @@
+import { Icon } from "./icons"
 import { tokenTransfer } from "../shared/swap"
 import { useEffect, useRef, useState } from "react"
 import {
@@ -248,7 +249,7 @@ export function Send({
           aria-label="Закрыть"
           onClick={() => ref.current?.close()}
         >
-          ×
+          <Icon name="close" />
         </button>
         <h2>
           {asset === "ETH" || asset === "USDC"
@@ -288,7 +289,7 @@ export function Send({
                   })
                 }
               >
-                Повторить отправку тех же байтов
+                Повторить отправку
               </button>
             </>
           ) : (
@@ -430,13 +431,6 @@ export function Send({
               })
             }}
           >
-            <p>
-              {asset === "ETH" || asset === "USDC"
-                ? "Только обычные адреса без контракта"
-                : asset === "SOL"
-                  ? "Только адреса кошельков Solana Devnet"
-                  : "Только адреса TON Testnet без комментария"}
-            </p>
             <input
               name="to"
               required
