@@ -224,3 +224,38 @@ test("merges transfer pages by local day and keeps hashes inside details", async
   await expect(page.locator(".feed h2")).toHaveCount(2)
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375)
 })
+
+test("slides between sections on release and keeps keyboard navigation", async ({
+  page,
+}) => {
+  test.setTimeout(60000)
+  await page.goto("/")
+  await page.getByText("Восстановить по фразе").click()
+  await page.locator("textarea").fill("abandon ".repeat(11) + "about")
+  await page.getByText("Продолжить").click()
+  await createPin(page)
+  const nav = page.getByRole("navigation")
+  const wallet = nav.getByText("Кошелёк")
+  const settings = nav.getByText("Настройки")
+  const bounds = await nav.boundingBox()
+  if (!bounds) throw new Error("Missing navigation")
+  const y = bounds.y + bounds.height / 2
+  await page.mouse.move(bounds.x + 36, y)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + bounds.width - 36, y, { steps: 8 })
+  await expect(nav).toHaveAttribute("data-dragging", "true")
+  await expect(wallet).toHaveAttribute("aria-current", "page")
+  await page.mouse.up()
+  await expect(settings).toHaveAttribute("aria-current", "page")
+  await expect(page.getByRole("heading", { name: "Настройки" })).toBeVisible()
+  await wallet.press("Enter")
+  await expect(wallet).toHaveAttribute("aria-current", "page")
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await expect
+    .poll(() =>
+      settings
+        .locator("i")
+        .evaluate((el) => getComputedStyle(el, "::before").animationName),
+    )
+    .toBe("none")
+})

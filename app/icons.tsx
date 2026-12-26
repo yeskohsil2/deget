@@ -44,7 +44,9 @@ export function Icon({
           animations[name as keyof typeof animations] +
           (name === "download" ? " reverse" : "")
         }
-      />
+      >
+        <i />
+      </span>
     )
 
   return (
@@ -110,7 +112,9 @@ export function Token({ asset }: { asset: Asset }) {
       {asset === "USDC" ? (
         <Mark asset={asset} />
       ) : (
-        <span aria-hidden="true" className={"motion " + asset} />
+        <span aria-hidden="true" className={"motion " + asset}>
+          <i />
+        </span>
       )}
       <span>
         <Mark asset={asset === "USDC" ? "ETH" : asset} />

@@ -1,3 +1,4 @@
+import { Navigation } from "./navigation"
 import { money, quoteLabel, rates, valueInFiat, type Prices } from "./prices"
 import { live, ethName } from "../shared/network.ts"
 import { Profiles, title } from "./profiles"
@@ -583,23 +584,7 @@ export function Portfolio({
           )}
         </article>
       )}
-      <nav aria-label="Основные разделы">
-        {(["Кошелёк", "История", "Адреса", "Обмен", "Настройки"] as const).map(
-          (label) => (
-            <button
-              key={label}
-              aria-current={tab === label ? "page" : undefined}
-              onClick={() => navigate(label)}
-            >
-              <Icon
-                key={String(tab === label)}
-                name={label === "Обмен" ? "Обменять" : label}
-              />
-              {label}
-            </button>
-          ),
-        )}
-      </nav>
+      <Navigation tab={tab} navigate={navigate} />
     </>
   )
 }
