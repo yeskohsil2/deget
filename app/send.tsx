@@ -1,3 +1,4 @@
+import { live, ethName, pendingEvm } from "../shared/network.ts"
 import { Icon } from "./icons"
 import { tokenTransfer } from "../shared/swap"
 import { useEffect, useRef, useState } from "react"
@@ -93,10 +94,14 @@ export function Send({
   const ref = useRef<HTMLDialogElement>(null)
   const storage =
     (asset === "ETH" || asset === "USDC"
-      ? "sepolia.pending."
+      ? pendingEvm
       : asset === "SOL"
-        ? "devnet.pending."
-        : "ton.testnet.pending.") + from
+        ? live
+          ? "mainnet.sol.pending."
+          : "devnet.pending."
+        : live
+          ? "mainnet.ton.pending."
+          : "ton.testnet.pending.") + from
   const decimals = asset === "ETH" ? 18 : asset === "USDC" ? 6 : 9
   const request = (data: Record<string, string>) => rpc(asset, data)
   const [plan, review] = useState<Plan>()
@@ -261,10 +266,14 @@ export function Send({
         </button>
         <h2>
           {asset === "ETH" || asset === "USDC"
-            ? asset + " · Sepolia"
+            ? asset + " · " + ethName
             : asset === "SOL"
-              ? "SOL · Devnet"
-              : "TON · Testnet"}
+              ? live
+                ? "SOL · Mainnet"
+                : "SOL · Devnet"
+              : live
+                ? "TON · Mainnet"
+                : "TON · Testnet"}
         </h2>
         {pending ? (
           pendingHash() ? (
@@ -378,7 +387,7 @@ export function Send({
                     })
                     .parse(await request({ from }))
                   if (BigInt(state.balance) <= BigInt(value))
-                    return message("Недостаточно тестовых TON.")
+                    return message("Недостаточно TON.")
                   const ton = {
                     to,
                     value,

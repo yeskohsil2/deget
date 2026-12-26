@@ -1,9 +1,16 @@
+import { live } from "./network.ts"
 import { encodeFunctionData, isAddress, parseAbi, type Hex } from "viem"
 import { z } from "zod"
 
-export const router = "0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E"
-export const usdc = "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
-export const weth = "0xfff9976782d46cc05630d1f6ebab18b2324d6b14"
+export const router = live
+  ? "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45"
+  : "0x3bFA4769FB09eefC5a80d6E87c3B9C650f7Ae48E"
+export const usdc = live
+  ? "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+  : "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+export const weth = live
+  ? "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+  : "0xfff9976782d46cc05630d1f6ebab18b2324d6b14"
 export const pools = [100, 500, 3000, 10000] as const
 export const tokenAbi = parseAbi([
   "function transfer(address recipient,uint256 amount) returns (bool)",

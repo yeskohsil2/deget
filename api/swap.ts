@@ -1,3 +1,4 @@
+import { live, chainId } from "../shared/network.ts"
 import { isAddress, parseAbi } from "viem"
 import { z } from "zod"
 import { ethereum } from "./balance.ts"
@@ -18,7 +19,7 @@ const abi = parseAbi([
 ])
 
 export async function swap(input: unknown) {
-  if ((await ethereum.getChainId()) !== 11155111)
+  if ((await ethereum.getChainId()) !== chainId)
     throw new Error("Wrong network")
   if (input && typeof input === "object" && "order" in input) {
     const { order, plan } = z
@@ -58,7 +59,9 @@ export async function swap(input: unknown) {
   const prices = await Promise.allSettled(
     pools.map(async (fee) => {
       const { result } = await ethereum.simulateContract({
-        address: "0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3",
+        address: live
+          ? "0x61fFE014bA17989E743c5F6cB21bF9697530B21e"
+          : "0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3",
         abi,
         functionName: "quoteExactInputSingle",
         args: [

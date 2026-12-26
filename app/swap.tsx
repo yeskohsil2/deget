@@ -1,3 +1,5 @@
+import { Icon } from "./icons"
+import { pendingEvm, ethName } from "../shared/network.ts"
 import { useEffect, useRef, useState } from "react"
 import { formatUnits, parseUnits, keccak256 } from "viem"
 import {
@@ -32,7 +34,7 @@ export function Swap({ from, pending }: { from: string; pending: () => void }) {
   const [busy, wait] = useState(false)
   const [error, fail] = useState("")
   const dialog = useRef<HTMLDialogElement>(null)
-  const key = "sepolia.pending." + from
+  const key = pendingEvm + from
   const input = reverse ? "USDC" : "ETH"
   const output = reverse ? "ETH" : "USDC"
   const digits = reverse ? 6 : 18
@@ -116,6 +118,7 @@ export function Swap({ from, pending }: { from: string; pending: () => void }) {
 
   return (
     <section>
+      <Icon name="gem" />
       <h1>Обмен</h1>
       <form
         key={input}
@@ -200,7 +203,7 @@ export function Swap({ from, pending }: { from: string; pending: () => void }) {
         <dialog ref={dialog} onClose={() => setPlan(undefined)}>
           <section>
             <h2>
-              {order.action === "approve" ? "Лимит USDC" : "Обмен"} · Sepolia
+              {order.action === "approve" ? "Лимит USDC" : "Обмен"} · {ethName}
             </h2>
             <b>
               {formatUnits(BigInt(order.amount), digits)} {input}

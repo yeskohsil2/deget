@@ -1,3 +1,4 @@
+import { environment } from "../shared/network.ts"
 import { connection } from "next/server"
 import "./screen.css"
 
@@ -19,7 +20,7 @@ export default async function Layout({
         <main>
           <header>
             <b>Deget Wallet</b>
-            <small>TESTNET</small>
+            <small>{environment.toUpperCase()}</small>
           </header>
           {children}
         </main>

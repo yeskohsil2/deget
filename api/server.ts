@@ -1,3 +1,5 @@
+import { prices } from "./prices.ts"
+import { environment, live } from "../shared/network.ts"
 import { check } from "./check.ts"
 import { swap } from "./swap.ts"
 import { tonTransfer } from "./ton.ts"
@@ -9,7 +11,19 @@ import Fastify from "fastify"
 
 export function server() {
   const api = Fastify({ logger: false })
-  api.get("/health", async () => ({ status: "ok", environment: "testnet" }))
+  api.get("/health", async () => ({ status: "ok", environment }))
+  api.get("/api/network", async (_, reply) => {
+    reply.header("Cache-Control", "no-store")
+    return { environment }
+  })
+  api.get("/api/prices", async (_, reply) => {
+    if (!live) return []
+    try {
+      return await prices()
+    } catch {
+      return reply.code(503).send()
+    }
+  })
   for (const route of ["balance", "history"]) {
     api.post<{ Body: { asset: string; account: string; cursor?: string } }>(
       "/api/" + route,
@@ -54,6 +68,7 @@ export function server() {
       async (request, reply) => {
         reply.header("Cache-Control", "no-store")
         try {
+          if (live && path === "check") return reply.code(404).send()
           return await handler(request.body)
         } catch {
           return reply.code(422).send()

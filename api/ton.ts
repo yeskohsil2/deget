@@ -1,7 +1,8 @@
+import { live, tonApi } from "../shared/network.ts"
 import { Address } from "@ton/core"
 import { z } from "zod"
 
-const base = "https://testnet.toncenter.com/api/"
+const base = tonApi
 async function query(
   endpoint: string,
   body?: Record<string, string | boolean>,
@@ -74,8 +75,8 @@ export async function tonTransfer(input: unknown) {
     return { fee: (BigInt(tx.total_fees) + BigInt(out.fwd_fee)).toString() }
   }
   const { from } = z.object({ from: z.string() }).parse(input)
-  if (!Address.parseFriendly(from).isTestOnly)
-    throw new Error("Testnet required")
+  if (Address.parseFriendly(from).isTestOnly === live)
+    throw new Error("Wrong network")
   const info = await query(
     "v2/getWalletInformation?address=" + encodeURIComponent(from),
   )

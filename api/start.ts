@@ -1,3 +1,4 @@
+import { live } from "../shared/network.ts"
 import { reserve, InvalidLaunch } from "./quota.ts"
 import { factor } from "./factor.ts"
 import { markets, checkout, startCheckout } from "./checkout.ts"
@@ -67,19 +68,25 @@ if (master) {
     }
   })
 }
-const token = process.env.TRANSAK_STAGING_ACCESS_TOKEN
+const token = live
+  ? process.env.TRANSAK_PRODUCTION_ACCESS_TOKEN
+  : process.env.TRANSAK_STAGING_ACCESS_TOKEN
 if (token) {
   const connectionString = process.env.DATABASE_URL
   if (!connectionString || token.length < 32)
-    throw new Error("Invalid staging configuration")
+    throw new Error("Invalid checkout configuration")
   const pool = new Pool({
     connectionString,
     max: 8,
     connectionTimeoutMillis: 5000,
   })
   const db = drizzle({ client: pool })
-  const key = process.env.TRANSAK_STAGING_API_KEY
-  const allowed = process.env.TRANSAK_STAGING_ROUTES
+  const key = live
+    ? process.env.TRANSAK_PRODUCTION_API_KEY
+    : process.env.TRANSAK_STAGING_API_KEY
+  const allowed = live
+    ? process.env.TRANSAK_PRODUCTION_ROUTES
+    : process.env.TRANSAK_STAGING_ROUTES
   const origin = process.env.CHECKOUT_ORIGIN
   const edge = process.env.CHECKOUT_EDGE_SECRET
   if (key && allowed && origin && edge) {
@@ -126,11 +133,11 @@ if (token) {
     await pool.end()
   })
   api.post(
-    "/webhooks/transak/staging",
+    live ? "/webhooks/transak/production" : "/webhooks/transak/staging",
     { bodyLimit: 70000 },
     async (request, reply) => {
       const order = await verifiedOrder(request.body, token).catch(() => null)
-      if (!order) return reply.code(401).send()
+      if (!order || (live && !order.checkoutId)) return reply.code(401).send()
       try {
         return { status: await settle(db, order) }
       } catch {

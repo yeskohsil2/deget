@@ -1,3 +1,4 @@
+import { live } from "../shared/network.ts"
 import { protection, extraKey } from "./factor"
 import { usesLocalPin, unlockLocal } from "./local-pin"
 import { seal, unseal } from "./vault"
@@ -17,7 +18,7 @@ export async function registerDevice() {
       user: {
         id: crypto.getRandomValues(new Uint8Array(32)),
         name: "Deget Wallet",
-        displayName: "Deget Wallet · Testnet",
+        displayName: live ? "Deget Wallet · Mainnet" : "Deget Wallet · Testnet",
       },
       pubKeyCredParams: [
         { type: "public-key", alg: -7 },

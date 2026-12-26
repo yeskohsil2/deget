@@ -1346,8 +1346,8 @@ dialog section > h2:first-of-type {
     mask-position: 0% 50%;
   }
   to {
-    background-position: 100% 50%;
-    mask-position: 100% 50%;
+    background-position: 103.7037037% 50%;
+    mask-position: 103.7037037% 50%;
   }
 }
 .reverse {
@@ -1458,27 +1458,6 @@ nav button:not([aria-current]) .motion::before,
 }
 .motion.wallet {
   --film: url(/motion/wallet.webp);
-}
-.motion.swap {
-  display: flex;
-}
-.motion.swap::before,
-.motion.swap::after {
-  content: "";
-  width: 50%;
-  height: 100%;
-  background: var(--film) 100% 50%/2800% 100% no-repeat;
-  transform: scaleX(1.5);
-  animation: film 1.25s steps(27, end) both;
-}
-.motion.swap::after {
-  rotate: 180deg;
-}
-@media (prefers-reduced-motion: reduce) {
-  .motion.swap::before,
-  .motion.swap::after {
-    animation: none;
-  }
 }
 .security > .motion {
   height: 60px;
@@ -1593,27 +1572,6 @@ nav button:not([aria-current]) .motion::before,
   overflow-wrap: anywhere;
   user-select: all;
 }
-.symbol {
-  display: grid;
-  place-items: center;
-  container-type: inline-size;
-}
-.symbol > span {
-  display: block;
-  font:
-    normal 90cqi/1 "Apple Color Emoji",
-    "Segoe UI Emoji",
-    "Noto Color Emoji",
-    sans-serif;
-}
-.symbol-backup {
-  width: 58px;
-  height: 58px;
-}
-.symbol-link {
-  width: 18px;
-  height: 18px;
-}
 .pinMark .glyph {
   width: 60px;
   height: 60px;
@@ -1710,32 +1668,10 @@ dialog {
   overscroll-behavior: contain;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .symbol > span {
-    animation: tilt 3.6s ease-in-out infinite;
-  }
-  .symbol-receive > span,
-  .symbol-gift > span {
-    animation-name: hop;
-    animation-delay: -1.2s;
-  }
-  .symbol-swap > span {
-    animation-name: turn;
-    animation-delay: -0.7s;
-  }
-  .symbol-send > span,
-  .symbol-sell > span {
-    animation-name: launch;
-  }
-  .symbol-sell > span {
-    animation-delay: -1.7s;
-  }
-  .symbol-shield > span {
-    animation-name: floatIcon;
-  }
   .motion::before,
   nav button:not([aria-current]) .motion::before,
   .feed .list .motion::before {
-    animation: film 3.8s steps(27, end) infinite;
+    animation: film var(--duration, 3.8s) steps(28, end) infinite;
   }
   .glyph.success::before {
     animation-duration: 2.6s;
@@ -1753,60 +1689,6 @@ dialog {
       transform: none;
     }
   }
-  @keyframes launch {
-    0%,
-    32%,
-    100% {
-      transform: none;
-    }
-    10% {
-      transform: translate(-1px, 2px) rotate(-7deg);
-    }
-    20% {
-      transform: translate(2px, -3px) rotate(4deg);
-    }
-  }
-  @keyframes tilt {
-    0%,
-    32%,
-    100% {
-      rotate: 0deg;
-    }
-    10% {
-      rotate: -12deg;
-    }
-    22% {
-      rotate: 9deg;
-    }
-  }
-  @keyframes hop {
-    0%,
-    30%,
-    100% {
-      translate: 0 0;
-    }
-    14% {
-      translate: 0 -4px;
-    }
-    24% {
-      translate: 0 1px;
-    }
-  }
-  @keyframes turn {
-    0% {
-      rotate: 0deg;
-    }
-    42%,
-    100% {
-      rotate: 360deg;
-    }
-  }
-  @keyframes floatIcon {
-    50% {
-      translate: 0 -3px;
-      scale: 1.04;
-    }
-  }
 }
 @media (max-height: 710px) {
   .pinMark .glyph {
@@ -1820,14 +1702,6 @@ dialog {
     margin: 6px auto 16px;
   }
 }
-.security > .symbol {
-  width: 62px;
-  height: 62px;
-}
-.checkHero .symbol {
-  width: 64px;
-  height: 64px;
-}
 .profiles > button span {
   max-width: 70%;
 }
@@ -1837,9 +1711,6 @@ dialog {
 .pad .switcher {
   max-height: 170px;
   overflow: auto;
-}
-.symbol > span:before {
-  content: attr(data-symbol);
 }
 @media (max-height: 800px) {
   article h1 {
@@ -1855,4 +1726,56 @@ dialog {
     padding: 10px 16px;
     min-height: 68px;
   }
+}
+
+.motion.launch {
+  --film: url(/motion/launch.webp);
+  --duration: 1.25s;
+}
+.motion.parcel {
+  --film: url(/motion/parcel.webp);
+  --duration: 1.25s;
+}
+.motion.deal {
+  --film: url(/motion/deal.webp);
+  --duration: 1.25s;
+}
+.motion.coin {
+  --film: url(/motion/coin.webp);
+  --duration: 3.15s;
+}
+.motion.cash {
+  --film: url(/motion/cash.webp);
+  --duration: 1.25s;
+}
+.motion.safe {
+  --film: url(/motion/safe.webp);
+  --duration: 2.53s;
+}
+.motion.present {
+  --film: url(/motion/present.webp);
+  --duration: 2.4s;
+}
+.motion.gem {
+  --film: url(/motion/gem.webp);
+  --duration: 1.33s;
+}
+.motion.chart {
+  --film: url(/motion/chart.webp);
+  --duration: 1.7s;
+}
+.motion.stars {
+  --film: url(/motion/stars.webp);
+  --duration: 1.25s;
+}
+.motion.gem,
+.motion.chart,
+.motion.stars {
+  width: 54px;
+  height: 54px;
+  margin: 12px auto;
+}
+article h1 {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }

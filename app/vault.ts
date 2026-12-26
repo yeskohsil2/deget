@@ -1,3 +1,4 @@
+import { live, environment } from "../shared/network.ts"
 import { argon2idAsync } from "@noble/hashes/argon2.js"
 import {
   entropyToMnemonic,
@@ -6,11 +7,13 @@ import {
 } from "@scure/bip39"
 import { wordlist } from "@scure/bip39/wordlists/english.js"
 
-const context = new TextEncoder().encode("degen:testnet:bip39:1")
-const primary = "degen.testnet.v1"
+const context = new TextEncoder().encode(
+  live ? "deget:mainnet:bip39:1" : "degen:testnet:bip39:1",
+)
+const primary = live ? "deget.mainnet.v1" : "degen.testnet.v1"
 export const slots = [
   primary,
-  ...[2, 3, 4, 5].map((n) => "deget.testnet.slot." + n),
+  ...[2, 3, 4, 5].map((n) => "deget." + environment + ".slot." + n),
 ]
 function active() {
   if (typeof window === "undefined") return primary

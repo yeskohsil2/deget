@@ -1,18 +1,19 @@
 import { router, usdc, tokenTransfer, tokenAbi } from "../shared/swap.ts"
 import {
   createWalletClient,
+  TransactionReceiptNotFoundError,
   http,
   isAddress,
   isHex,
   parseTransaction,
 } from "viem"
-import { sepolia } from "viem/chains"
+import { chain, rpc } from "./balance.ts"
 import { z } from "zod"
 import { ethereum } from "./balance.ts"
 
 export const sender = createWalletClient({
-  chain: sepolia,
-  transport: http("https://ethereum-sepolia-rpc.publicnode.com", {
+  chain,
+  transport: http(rpc, {
     retryCount: 0,
     timeout: 10000,
   }),
@@ -35,20 +36,26 @@ const request = z
   .strict()
 
 export async function transfer(input: unknown) {
-  if ((await ethereum.getChainId()) !== sepolia.id)
+  if ((await ethereum.getChainId()) !== chain.id)
     throw new Error("Wrong network")
   if (input && typeof input === "object" && "hash" in input) {
     if (!isHex(input.hash) || input.hash.length !== 66)
       throw new Error("Invalid hash")
-    const receipt = await ethereum.getTransactionReceipt({ hash: input.hash })
-    return { status: receipt.status }
+    try {
+      const receipt = await ethereum.getTransactionReceipt({ hash: input.hash })
+      return { status: receipt.status }
+    } catch (error) {
+      if (error instanceof TransactionReceiptNotFoundError)
+        return { status: "pending" }
+      throw error
+    }
   }
   if (input && typeof input === "object" && "raw" in input) {
     const raw = input.raw
     if (!isHex(raw)) throw new Error("Invalid bytes")
     const tx = parseTransaction(raw)
     if (
-      tx.chainId !== sepolia.id ||
+      tx.chainId !== chain.id ||
       tx.type !== "legacy" ||
       !tx.to ||
       !(

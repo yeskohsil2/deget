@@ -1,21 +1,30 @@
+import { live, tonApi } from "../shared/network.ts"
 import { createPublicClient, http, isAddress } from "viem"
-import { sepolia } from "viem/chains"
+import { sepolia, mainnet } from "viem/chains"
 import { address, createSolanaRpc } from "@solana/kit"
 import { tokenAbi, usdc } from "../shared/swap.ts"
 import { Address } from "@ton/core"
 
+export const chain = live ? mainnet : sepolia
+export const rpc = live
+  ? process.env.ETHEREUM_MAINNET_RPC || "https://ethereum-rpc.publicnode.com"
+  : "https://ethereum-sepolia-rpc.publicnode.com"
 export const ethereum = createPublicClient({
-  chain: sepolia,
-  transport: http("https://ethereum-sepolia-rpc.publicnode.com", {
+  chain,
+  transport: http(rpc, {
     timeout: 7000,
     retryCount: 0,
   }),
 })
-export const solana = createSolanaRpc("https://api.devnet.solana.com")
+export const solana = createSolanaRpc(
+  live
+    ? process.env.SOLANA_MAINNET_RPC || "https://api.mainnet.solana.com"
+    : "https://api.devnet.solana.com",
+)
 
 export async function balance(asset: string, account: string) {
   if ((asset === "ETH" || asset === "USDC") && isAddress(account)) {
-    if ((await ethereum.getChainId()) !== sepolia.id)
+    if ((await ethereum.getChainId()) !== chain.id)
       throw new Error("Wrong chain")
     if (asset === "USDC")
       return ethereum.readContract({
@@ -32,10 +41,9 @@ export async function balance(asset: string, account: string) {
       .send({ abortSignal: AbortSignal.timeout(8000) })
     return result.value
   }
-  if (asset === "TON" && Address.parseFriendly(account).isTestOnly) {
+  if (asset === "TON" && Address.parseFriendly(account).isTestOnly !== live) {
     const result = await fetch(
-      "https://testnet.toncenter.com/api/v2/getAddressBalance?address=" +
-        encodeURIComponent(account),
+      tonApi + "v2/getAddressBalance?address=" + encodeURIComponent(account),
       { signal: AbortSignal.timeout(8000) },
     )
     if (result.ok) {

@@ -1,3 +1,4 @@
+import { live } from "./network.ts"
 import {
   Address,
   beginCell,
@@ -24,7 +25,7 @@ export async function tonMessage(
 ) {
   const wallet = WalletContractV4.create({ workchain: 0, publicKey })
   const destination = Address.parseFriendly(plan.to)
-  if (!destination.isTestOnly) throw new Error("Testnet required")
+  if (destination.isTestOnly === live) throw new Error("Wrong network")
   const args = {
     seqno: plan.seqno,
     timeout: plan.timeout,

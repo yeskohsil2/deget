@@ -1,3 +1,4 @@
+import { live, chainId, widgetOrigin } from "../shared/network.ts"
 import { isIP } from "node:net"
 import type { NodePgDatabase } from "drizzle-orm/node-postgres"
 import { sql } from "drizzle-orm"
@@ -65,7 +66,7 @@ export function permittedRoutes(
       (item) =>
         item.symbol === "ETH" &&
         item.network?.name === "ethereum" &&
-        item.network.chainId === "11155111",
+        item.network.chainId === String(chainId),
     )
   if (!coin) return []
   return country.options.flatMap((code) => {
@@ -98,11 +99,15 @@ export function permittedRoutes(
 
 export async function markets(key: string, allowed: string) {
   async function read(path: string) {
-    const result = await fetch("https://api-stg.transak.com/" + path, {
-      headers: { "x-api-key": key },
-      redirect: "error",
-      signal: AbortSignal.timeout(6500),
-    })
+    const result = await fetch(
+      (live ? "https://api.transak.com/" : "https://api-stg.transak.com/") +
+        path,
+      {
+        headers: { "x-api-key": key },
+        redirect: "error",
+        signal: AbortSignal.timeout(6500),
+      },
+    )
     if (!result.ok) throw new Error("Catalogue unavailable")
     return parse(await result.text(), undefined, {
       parseNumber: (text) => text,
@@ -119,7 +124,7 @@ export async function markets(key: string, allowed: string) {
 export function widgetUrl(value: string) {
   const url = new URL(value)
   if (
-    url.origin !== "https://global-stg.transak.com" ||
+    url.origin !== widgetOrigin ||
     url.username ||
     url.password ||
     !url.searchParams.get("sessionId")
@@ -146,7 +151,9 @@ export async function startCheckout(
   )
   if (!stored.rows.length) throw new Error("Duplicate checkout")
   const result = await fetch(
-    "https://api-gateway-stg.transak.com/api/v2/auth/session",
+    live
+      ? "https://api-gateway.transak.com/api/v2/auth/session"
+      : "https://api-gateway-stg.transak.com/api/v2/auth/session",
     {
       method: "POST",
       headers: {

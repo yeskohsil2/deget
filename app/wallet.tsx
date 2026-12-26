@@ -1,4 +1,5 @@
 "use client"
+import { live } from "../shared/network.ts"
 
 import { reserve, QuotaError, Switcher } from "./profiles"
 import { SecondInput } from "./access-input"
@@ -188,7 +189,11 @@ export function Wallet() {
         <Artwork />
         <div>
           <h1>Один кошелёк для трёх сетей</h1>
-          <p>Ethereum, Solana и TON. Для тестов используйте отдельную фразу.</p>
+          <p>
+            {live
+              ? "Ethereum, Solana и TON. Используйте новую фразу для реальных средств."
+              : "Ethereum, Solana и TON. Для тестов используйте отдельную фразу."}
+          </p>
         </div>
         <div className="welcomeActions">
           <button
@@ -281,7 +286,11 @@ export function Wallet() {
       >
         <section>
           <h1>Восстановление</h1>
-          <p>Введите слова тестового кошелька по порядку через пробел.</p>
+          <p>
+            {live
+              ? "Введите фразу кошелька. Не используйте тестовую фразу."
+              : "Введите слова тестового кошелька по порядку через пробел."}
+          </p>
           <textarea
             name="words"
             aria-label="Фраза восстановления"

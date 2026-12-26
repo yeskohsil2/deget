@@ -1,3 +1,4 @@
+import { chainId, environment, live, tonApi } from "../shared/network.ts"
 import { usdc } from "../shared/swap.ts"
 import { address, signature } from "@solana/kit"
 import { Address } from "@ton/core"
@@ -29,7 +30,7 @@ export async function history(asset: string, account: string, cursor?: string) {
           .getTransaction(tx.signature, {
             encoding: "jsonParsed",
             commitment: "finalized",
-            maxSupportedTransactionVersion: 0,
+            maxSupportedTransactionVersion: 1,
           })
           .send({ abortSignal: signal })
         if (!result) throw new Error("Missing transaction")
@@ -81,7 +82,11 @@ export async function history(asset: string, account: string, cursor?: string) {
     const path =
       asset === "ETH" ? "transactions?limit=10" : "erc20-transfers?limit=100"
     const response = await fetch(
-      "https://api.routescan.io/v2/network/testnet/evm/11155111/address/" +
+      "https://api.routescan.io/v2/network/" +
+        environment +
+        "/evm/" +
+        chainId +
+        "/address/" +
         account +
         "/" +
         path +
@@ -91,7 +96,7 @@ export async function history(asset: string, account: string, cursor?: string) {
     if (!response.ok) throw new Error("Index unavailable")
     const sender = account.toLowerCase()
     const row = z.object({
-      chainId: z.literal("11155111"),
+      chainId: z.literal(String(chainId)),
       timestamp: z.string(),
       from: z.string(),
       to: z.string().nullable(),
@@ -148,7 +153,7 @@ export async function history(asset: string, account: string, cursor?: string) {
       }),
     }
   }
-  if (asset === "TON" && Address.parseFriendly(account).isTestOnly) {
+  if (asset === "TON" && Address.parseFriendly(account).isTestOnly !== live) {
     const query = new URLSearchParams({ limit: "11", address: account })
     if (cursor) {
       const [lt, hash] = cursor.split(":")
@@ -161,10 +166,9 @@ export async function history(asset: string, account: string, cursor?: string) {
           .parse(hash),
       )
     }
-    const response = await fetch(
-      "https://testnet.toncenter.com/api/v2/getTransactions?" + query,
-      { signal },
-    )
+    const response = await fetch(tonApi + "v2/getTransactions?" + query, {
+      signal,
+    })
     if (!response.ok) throw new Error("Index unavailable")
     const message = z.object({
       source: z.string().nullish(),

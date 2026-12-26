@@ -1,3 +1,4 @@
+import { live } from "../shared/network.ts"
 import { useState } from "react"
 import { z } from "zod"
 import { isAddress } from "viem"
@@ -10,7 +11,7 @@ export function validDestination(asset: Asset, value: string) {
     if (asset === "ETH" || asset === "USDC")
       return isAddress(value) && !/^0x0{40}$/.test(value)
     if (asset === "SOL") return isSolana(value) && value !== "1".repeat(32)
-    return Address.parseFriendly(value).isTestOnly
+    return Address.parseFriendly(value).isTestOnly !== live
   } catch {
     return false
   }
@@ -25,7 +26,7 @@ const contacts = z
     }),
   )
   .max(200)
-const storageKey = "degen.contacts.testnet"
+const storageKey = live ? "deget.contacts.mainnet" : "degen.contacts.testnet"
 
 function readContacts() {
   try {

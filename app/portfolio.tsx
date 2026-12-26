@@ -1,3 +1,5 @@
+import { money, quoteLabel, rates, valueInFiat, type Prices } from "./prices"
+import { live, ethName } from "../shared/network.ts"
 import { Profiles, title } from "./profiles"
 import { Checks, linkedCheck } from "./checks"
 import { Security } from "./security"
@@ -44,6 +46,7 @@ function Receive({
         >
           <Icon name="close" />
         </button>
+        <Icon name="stars" />
         <h2>Получить {asset}</h2>
         <p>Только {networks[asset]}</p>
         <canvas ref={canvas} aria-label="QR адреса" />
@@ -101,7 +104,9 @@ export function Portfolio({
 }) {
   const [name, rename] = useState(() => title(vaultName))
   const [asset, select] = useState<Asset>("ETH")
-  const [tab, setTab] = useState(() => (linkedCheck() ? "Чеки" : "Кошелёк"))
+  const [tab, setTab] = useState(() =>
+    !live && linkedCheck() ? "Чеки" : "Кошелёк",
+  )
   const [hidden, hide] = useState(false)
   const [currency, setCurrency] = useState("₸")
   const detail = useRef<HTMLDialogElement>(null)
@@ -121,7 +126,7 @@ export function Portfolio({
   }, [copied])
   useEffect(() => {
     function link() {
-      if (linkedCheck()) setTab("Чеки")
+      if (!live && linkedCheck()) setTab("Чеки")
     }
     window.addEventListener("hashchange", link)
     return () => window.removeEventListener("hashchange", link)
@@ -133,6 +138,24 @@ export function Portfolio({
   }
   const [receive, open] = useState(false)
   const [send, showSend] = useState(false)
+  const [prices, setPrices] = useState<Prices>([])
+  useEffect(() => {
+    if (!live) return
+    const controller = new AbortController()
+    function update() {
+      void rates(
+        AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+      )
+        .then(setPrices)
+        .catch(() => setPrices([]))
+    }
+    update()
+    const timer = setInterval(update, 60000)
+    return () => {
+      clearInterval(timer)
+      controller.abort()
+    }
+  }, [])
   const [balances, setBalances] = useState<Partial<Record<Asset, bigint>>>({})
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
@@ -170,6 +193,13 @@ export function Portfolio({
       request.current?.abort()
     }
   }, [refresh])
+  function valuation(asset: Asset) {
+    return valueInFiat(prices, asset, currency, balances[asset])
+  }
+  const total = assets.reduce<bigint | undefined>((sum, asset) => {
+    const value = valuation(asset)
+    return sum === undefined || value === undefined ? undefined : sum + value
+  }, 0n)
   function amount(token: Asset) {
     const value = balances[token]
     return hidden
@@ -188,7 +218,7 @@ export function Portfolio({
           Кошелёк готов
         </div>
       )}
-      {tab === "Чеки" ? (
+      {!live && tab === "Чеки" ? (
         <Checks
           from={addresses.ETH}
           back={() => {
@@ -256,16 +286,23 @@ export function Portfolio({
             Заблокировать
           </button>
           <details>
-            <summary>Тестовые сети</summary>
-            <p>
-              ETH и USDC · Sepolia, SOL · Solana Devnet, TON · TON Testnet. Для
-              тестовых активов нет рыночных цен. Прочерки обозначают недоступные
-              данные о цене, изменении за 24 часа и стоимости.
-            </p>
+            <summary>{live ? "Основные сети" : "Тестовые сети"}</summary>
+            {live ? (
+              <p>
+                ETH и USDC в Ethereum, SOL в Solana и TON в TON. Переводы
+                необратимы.
+              </p>
+            ) : (
+              <p>
+                ETH и USDC · Sepolia, SOL · Solana Devnet, TON · TON Testnet.
+                Для тестовых активов нет рыночных цен. Прочерки обозначают
+                недоступные данные о цене, изменении за 24 часа и стоимости.
+              </p>
+            )}
             <p>
               Для EVM доступны переводы на обычные адреса, для Solana — на
               адреса кошельков, для TON — без комментария. Обмен через Uniswap
-              V3 в Sepolia.
+              V3 в {ethName}.
             </p>
           </details>
           <details>
@@ -279,9 +316,11 @@ export function Portfolio({
           <details>
             <summary>Покупка и продажа</summary>
             <p>
-              Transak в тестовом режиме. Не используйте настоящие деньги или
-              документы. Провайдер получает IP и при покупке адрес получения.
-              Курс, комиссия и проверка личности доступны у провайдера.
+              {live
+                ? "Transak проверяет страну и личность клиента."
+                : "Transak в тестовом режиме. Не используйте настоящие деньги или документы."}{" "}
+              Провайдер получает IP и при покупке адрес получения. Курс,
+              комиссия и проверка личности доступны у провайдера.
             </p>
           </details>
         </section>
@@ -342,13 +381,7 @@ export function Portfolio({
             <p>{pull >= 72 ? "Отпустите для обновления" : "Потяните вниз"}</p>
           )}
           <h1 aria-label="Общий баланс">
-            {hidden
-              ? "••••"
-              : loading
-                ? "…"
-                : assets.every((token) => balances[token] === 0n)
-                  ? currency + " 0"
-                  : currency + " —"}
+            {hidden ? "••••" : loading ? "…" : money(total, currency)}
           </h1>
           <button
             className="account"
@@ -475,7 +508,9 @@ export function Portfolio({
                     }[token]
                   }
                   <em aria-label="Цена и изменение за 24 часа">
-                    {networks[token]} · —
+                    {live
+                      ? quoteLabel(prices, token, currency)
+                      : networks[token] + " · —"}
                   </em>
                 </span>
                 <b>
@@ -483,18 +518,20 @@ export function Portfolio({
                   <em>
                     {hidden
                       ? "••"
-                      : balances[token] === 0n
-                        ? currency + " 0"
-                        : "—"}
+                      : loading
+                        ? "…"
+                        : money(valuation(token), currency)}
                   </em>
                 </b>
               </button>
             ))}
           </div>
-          <button className="checkLink" onClick={() => navigate("Чеки")}>
-            <Icon name="gift" />
-            Чеки <span>Создать или активировать</span>
-          </button>
+          {!live && (
+            <button className="checkLink" onClick={() => navigate("Чеки")}>
+              <Icon name="gift" />
+              Чеки <span>Создать или активировать</span>
+            </button>
+          )}
           {failed && <p role="alert">Часть балансов недоступна</p>}
           <dialog ref={detail}>
             <section>

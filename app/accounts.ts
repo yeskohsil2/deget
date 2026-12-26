@@ -1,3 +1,4 @@
+import { live, chainId, ethName } from "../shared/network.ts"
 import { checkCall, type CheckOrder } from "../shared/check"
 import { router, usdc } from "../shared/swap"
 import { tonMessage, type TonPlan } from "../shared/ton"
@@ -21,10 +22,10 @@ export const assets = ["ETH", "USDC", "SOL", "TON"] as const
 export type Asset = (typeof assets)[number]
 export type Accounts = Record<Asset, string> & { tonPublic: string }
 export const networks = {
-  ETH: "Sepolia",
-  USDC: "Sepolia",
-  SOL: "Solana Devnet",
-  TON: "TON Testnet",
+  ETH: ethName,
+  USDC: ethName,
+  SOL: live ? "Solana" : "Solana Devnet",
+  TON: live ? "TON" : "TON Testnet",
 }
 
 export async function accounts(entropy: Uint8Array): Promise<Accounts> {
@@ -58,7 +59,7 @@ export async function accounts(entropy: Uint8Array): Promise<Accounts> {
       USDC: eth,
       ETH: eth,
       SOL: sol.address,
-      TON: ton.address.toString({ testOnly: true, bounceable: false }),
+      TON: ton.address.toString({ testOnly: !live, bounceable: false }),
     }
   } finally {
     root.wipePrivateData()
@@ -89,6 +90,7 @@ export async function signTransfer(
   data?: Hex,
   order?: CheckOrder,
 ) {
+  if (order && live) throw new Error("Unsupported network")
   if (order) {
     const call = checkCall(order)
     if (
@@ -108,7 +110,7 @@ export async function signTransfer(
       if (signer.address !== from) throw new Error("Wrong account")
       return signer.signTransaction({
         type: "legacy",
-        chainId: 11155111,
+        chainId,
         to,
         value,
         gas,
@@ -132,7 +134,7 @@ export async function signTransfer(
 export function legacyTransfer(raw: Hex): raw is TransactionSerializedLegacy {
   const tx = parseTransaction(raw)
   return (
-    tx.chainId === 11155111 &&
+    tx.chainId === chainId &&
     tx.type === "legacy" &&
     Boolean(
       tx.to &&

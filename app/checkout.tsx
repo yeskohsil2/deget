@@ -1,3 +1,4 @@
+import { live, widgetOrigin, environment } from "../shared/network.ts"
 import { feedback } from "./bridge"
 import { Icon } from "./icons"
 import { useEffect, useRef, useState } from "react"
@@ -44,7 +45,14 @@ export function Checkout({ wallet }: { wallet: string }) {
     active.current = true
     wait(true)
     const key =
-      "checkout." + wallet + "." + route.country + "." + route.direction
+      "checkout." +
+      environment +
+      "." +
+      wallet +
+      "." +
+      route.country +
+      "." +
+      route.direction
     try {
       await navigator.locks.request(key, async () => {
         const expiry = localStorage.getItem(key)
@@ -69,7 +77,7 @@ export function Checkout({ wallet }: { wallet: string }) {
           z.object({ url: z.string() }).parse(await response.json()).url,
         )
         if (
-          location.origin !== "https://global-stg.transak.com" ||
+          location.origin !== widgetOrigin ||
           location.username ||
           location.password ||
           !location.searchParams.has("sessionId")
@@ -120,7 +128,13 @@ export function Checkout({ wallet }: { wallet: string }) {
       >
         <section>
           <h2>{direction === "BUY" ? "Купить" : "Продать"} ETH</h2>
-          {!available.length && <p>Сейчас недоступно</p>}
+          {!available.length && (
+            <p>
+              {live
+                ? "Transak не подтвердил доступный маршрут для KZT или RUB."
+                : "Тестовый маршрут Transak недоступен."}
+            </p>
+          )}
           {!choice &&
             available.map((item) => (
               <button
@@ -131,6 +145,27 @@ export function Checkout({ wallet }: { wallet: string }) {
                 {item.currency}
               </button>
             ))}
+          {live && !choice && (
+            <>
+              <h3>Казахстан · KZT</h3>
+              <p>
+                Bybit Kazakhstan требует верификации.{" "}
+                {direction === "BUY"
+                  ? "После покупки выведите ETH на адрес кошелька через Ethereum."
+                  : "Для продажи внесите ETH на свой счёт на площадке через Ethereum."}{" "}
+                Уточните курс и комиссию перед подтверждением.
+              </p>
+              {direction === "BUY" && <code>{wallet}</code>}
+              <a
+                href="https://www.bybit.kz/en-KAZ/fiat/trade/express/home/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {direction === "BUY" ? "Купить" : "Продать"} на Bybit Kazakhstan
+              </a>
+              <p>Сделка проходит на сайте площадки. Выберите ETH и KZT.</p>
+            </>
+          )}
           {choice && (
             <>
               <b>
@@ -156,7 +191,11 @@ export function Checkout({ wallet }: { wallet: string }) {
                   disabled={busy || Boolean(status)}
                   onClick={() => begin(choice)}
                 >
-                  {busy ? "Создаём сессию…" : "Создать тестовую сессию"}
+                  {busy
+                    ? "Создаём сессию…"
+                    : live
+                      ? "Продолжить в Transak"
+                      : "Создать тестовую сессию"}
                 </button>
               )}
             </>

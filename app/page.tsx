@@ -1,4 +1,5 @@
 "use client"
+import { environment, live } from "../shared/network.ts"
 
 import { useEffect, useState } from "react"
 import { notifyTelegram } from "./bridge"
@@ -8,6 +9,7 @@ import { watchSheets } from "./sheets"
 
 export default function Home() {
   useEffect(watchSheets, [])
+  const [checked, confirmNetwork] = useState(!live)
   const [notice, setNotice] = useState("")
   const [offline, setOffline] = useState(false)
   const [ready, setReady] = useState<boolean>()
@@ -43,6 +45,22 @@ export default function Home() {
       }
     }
     checkDevice()
+    if (live)
+      void fetch("/api/network", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      })
+        .then((r) => r.json())
+        .then((result) => {
+          if (result.environment !== environment)
+            throw new Error("Network mismatch")
+          confirmNetwork(true)
+        })
+        .catch(() =>
+          setNotice(
+            "Основная сеть API недоступна. Проверьте настройки сети и обновите страницу.",
+          ),
+        )
     return () => {
       window.removeEventListener("online", update)
       window.removeEventListener("offline", update)
@@ -52,7 +70,7 @@ export default function Home() {
     <>
       {notice && <aside>{notice}</aside>}
       {offline && <aside role="status">Офлайн · сеть недоступна</aside>}
-      {ready === undefined ? (
+      {ready === undefined || !checked ? (
         <p>Проверяем устройство…</p>
       ) : !ready ? (
         <p role="alert">

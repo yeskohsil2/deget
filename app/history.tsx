@@ -1,3 +1,4 @@
+import { live, environment } from "../shared/network.ts"
 import { feedback } from "./bridge"
 import { useEffect, useRef, useState } from "react"
 import { formatUnits } from "viem"
@@ -47,10 +48,19 @@ function amount(row: Entry) {
 function explorer(row: Entry) {
   const hash = encodeURIComponent(row.id)
   if (row.asset === "SOL")
-    return "https://explorer.solana.com/tx/" + hash + "?cluster=devnet"
+    return (
+      "https://explorer.solana.com/tx/" + hash + (live ? "" : "?cluster=devnet")
+    )
   if (row.asset === "TON")
-    return "https://testnet.tonviewer.com/transaction/" + hash
-  return "https://sepolia.etherscan.io/tx/" + hash
+    return (
+      (live
+        ? "https://tonviewer.com/transaction/"
+        : "https://testnet.tonviewer.com/transaction/") + hash
+    )
+  return (
+    (live ? "https://etherscan.io/tx/" : "https://sepolia.etherscan.io/tx/") +
+    hash
+  )
 }
 function Details({
   row,
@@ -91,7 +101,7 @@ function Details({
     ["Хеш", row.id],
   ]
   const receipt = [
-    "Deget Wallet · Testnet",
+    "Deget Wallet · " + environment,
     title,
     label(row),
     sum ? sum + " " + row.asset : row.asset,
@@ -164,7 +174,9 @@ function Details({
           <b className="receiptAmount">
             {sum} {row.asset}
           </b>
-          <p>{label(row)} · Testnet</p>
+          <p>
+            {label(row)} · {environment}
+          </p>
         </div>
         <dl>
           {details.map(([name, value]) => (
@@ -384,7 +396,12 @@ export function History({ addresses }: { addresses: Accounts }) {
           </div>
         </div>
       ))}
-      {!rows.length && !busy && !failed.length && <p>Операций пока нет</p>}
+      {!rows.length && !busy && !failed.length && (
+        <p>
+          <Icon name="chart" />
+          Операций пока нет
+        </p>
+      )}
       <div ref={marker} role="status">
         {busy ? "Загрузка…" : ""}
       </div>
