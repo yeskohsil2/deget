@@ -11,7 +11,12 @@ export default defineConfig({
     {
       command: "npm run api",
       url: "http://127.0.0.1:3100/health",
-      env: { TRANSAK_STAGING_ACCESS_TOKEN: "", TRANSAK_STAGING_API_KEY: "" },
+      env: {
+        TELEGRAM_QUOTA_REQUIRED: "",
+        TELEGRAM_BOT_TOKEN: "",
+        TRANSAK_STAGING_ACCESS_TOKEN: "",
+        TRANSAK_STAGING_API_KEY: "",
+      },
     },
     {
       command: "npm start -- -H 127.0.0.1",

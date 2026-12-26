@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm"
 import type { NodePgDatabase } from "drizzle-orm/node-postgres"
 import { z } from "zod"
 
+export class InvalidLaunch extends Error {}
 export function telegramId(data: string, token: string) {
   const params = new URLSearchParams(data)
   const hash = params.get("hash") ?? ""
@@ -10,7 +11,7 @@ export function telegramId(data: string, token: string) {
     !/^[a-f0-9]{64}$/.test(hash) ||
     new Set(params.keys()).size !== params.size
   )
-    throw new Error("Invalid launch")
+    throw new InvalidLaunch("Invalid launch")
   params.delete("hash")
   params.sort()
   const check = Array.from(params, ([k, v]) => k + "=" + v).join("\n")
@@ -23,11 +24,15 @@ export function telegramId(data: string, token: string) {
     age < -30 ||
     age > 3600
   )
-    throw new Error("Invalid launch")
-  const { id } = z
-    .object({ id: z.number().int().positive() })
-    .parse(JSON.parse(params.get("user") ?? "null"))
-  return String(id)
+    throw new InvalidLaunch("Invalid launch")
+  try {
+    const { id } = z
+      .object({ id: z.number().int().positive() })
+      .parse(JSON.parse(params.get("user") ?? "null"))
+    return String(id)
+  } catch {
+    throw new InvalidLaunch("Invalid user")
+  }
 }
 
 export async function reserve(

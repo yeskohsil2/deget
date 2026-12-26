@@ -20,7 +20,7 @@ export async function reserve(address: Hex) {
   const launch = new URLSearchParams(location.hash.slice(1))
   if (!launch.has("tgWebAppData") && !launch.has("tgWebAppVersion")) return
   const data = launch.get("tgWebAppData")
-  if (data) {
+  if (data || launch.has("tgWebAppVersion")) {
     try {
       const result = await fetch("/api/quota", {
         method: "POST",
@@ -28,17 +28,37 @@ export async function reserve(address: Hex) {
         redirect: "error",
         cache: "no-store",
         signal: AbortSignal.timeout(10000),
-        body: JSON.stringify({ data, wallet: keccak256(address) }),
+        body: JSON.stringify({ data: data ?? "", wallet: keccak256(address) }),
       })
       if (result.status === 409)
         throw new QuotaError("У этого аккаунта уже пять кошельков.")
-      if (result.ok && (await result.json()).reserved === true) return
+      if (result.status === 403)
+        throw new QuotaError(
+          "Данные Telegram устарели или не прошли проверку. Запустите приложение через бота.",
+        )
+      if (result.status === 503)
+        throw new QuotaError(
+          "Сервер лимитов недоступен. Проверьте настройки бота и базы данных.",
+        )
+      if (result.status === 404)
+        throw new QuotaError(
+          "Сервер кошелька не обновлён. Не найден /api/quota.",
+        )
+      if (result.ok) {
+        const body = await result.json()
+        if (body.reserved === true) return
+        if (
+          body.mode === "device" &&
+          process.env.NEXT_PUBLIC_NETWORK !== "mainnet"
+        )
+          return
+      }
     } catch (error) {
       if (error instanceof QuotaError) throw error
     }
   }
   throw new QuotaError(
-    "Не удалось проверить лимит Telegram. Откройте Mini App заново.",
+    "Нет ответа сервера кошелька. Проверьте подключение и повторите ввод PIN.",
   )
 }
 

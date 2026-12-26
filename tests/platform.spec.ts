@@ -76,3 +76,15 @@ test("sends only haptic parameters to Telegram", async ({ page }) => {
   await page.getByText("Создать кошелёк").click()
   await expect(page.locator("body")).not.toHaveAttribute("data-haptic", /.+/)
 })
+
+test("opens a test wallet in Telegram with only the five local slots configured", async ({
+  page,
+}) => {
+  await page.goto("/#tgWebAppVersion=8.0")
+  await page.getByText("Восстановить по фразе").click()
+  await page.locator("textarea").fill("abandon ".repeat(11) + "about")
+  await page.getByText("Продолжить").click()
+  for (const digit of "60826082")
+    await page.getByRole("button", { name: digit, exact: true }).click()
+  await expect(page.locator("nav")).toBeVisible({ timeout: 18000 })
+})

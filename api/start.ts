@@ -1,4 +1,4 @@
-import { reserve } from "./quota.ts"
+import { reserve, InvalidLaunch } from "./quota.ts"
 import { factor } from "./factor.ts"
 import { markets, checkout, startCheckout } from "./checkout.ts"
 import { drizzle } from "drizzle-orm/node-postgres"
@@ -23,9 +23,20 @@ if (bot && process.env.DATABASE_URL) {
     try {
       if (!(await reserve(db, bot, req.body))) return reply.code(409).send()
       return { reserved: true }
-    } catch {
-      return reply.code(403).send()
+    } catch (error) {
+      return reply.code(error instanceof InvalidLaunch ? 403 : 503).send()
     }
+  })
+} else {
+  api.post("/api/quota", async (_, reply) => {
+    reply.header("Cache-Control", "no-store")
+    if (
+      bot ||
+      process.env.NEXT_PUBLIC_NETWORK === "mainnet" ||
+      process.env.TELEGRAM_QUOTA_REQUIRED === "true"
+    )
+      return reply.code(503).send()
+    return { mode: "device" }
   })
 }
 const master = process.env.TOTP_MASTER_KEY
