@@ -381,7 +381,11 @@ em,
   display: block;
   margin: 0;
 }
-.token span {
+.token > .motion {
+  display: block;
+  height: 100%;
+}
+.token > span:last-child {
   position: absolute;
   right: -4px;
   bottom: -4px;
@@ -1324,19 +1328,9 @@ dialog section > h2:first-of-type {
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--film) 100% 50%/2800% 100% no-repeat;
-  animation: film 1.25s steps(27, end) both;
+  background: var(--film) 0% 50%/2800% 100% no-repeat;
 }
-.motion:is(
-    .wallet,
-    .clock,
-    .contacts,
-    .send,
-    .success,
-    .sell,
-    .gear,
-    .gift
-  )::before {
+.motion:is(.send, .success, .gear)::before {
   background: currentColor;
   mask: var(--film) 100% 50%/2800% 100% no-repeat;
 }
@@ -1352,10 +1346,6 @@ dialog section > h2:first-of-type {
 }
 .reverse {
   rotate: 180deg;
-}
-nav button:not([aria-current]) .motion::before,
-.feed .list .motion::before {
-  animation: none;
 }
 .celebration {
   position: fixed;
@@ -1390,7 +1380,7 @@ nav button:not([aria-current]) .motion::before,
 }
 .celebration .party,
 .verified .success,
-.glyph.backup {
+.glyph.notes {
   width: 56px;
   height: 56px;
 }
@@ -1399,6 +1389,10 @@ nav button:not([aria-current]) .motion::before,
   color: #50d69a;
 }
 @media (prefers-reduced-motion: reduce) {
+  .motion.link::before,
+  .motion.party::before {
+    background-position: 100% 50%;
+  }
   .motion::before {
     animation: none;
   }
@@ -1411,32 +1405,11 @@ nav button:not([aria-current]) .motion::before,
     visibility: hidden;
   }
 }
-.motion.backup {
-  --film: url(/motion/backup.webp);
-}
-.motion.buy {
-  --film: url(/motion/buy.webp);
-}
-.motion.clock {
-  --film: url(/motion/clock.webp);
-}
-.motion.contacts {
-  --film: url(/motion/contacts.webp);
-}
-.motion.gift {
-  --film: url(/motion/gift.webp);
-}
 .motion.link {
   --film: url(/motion/link.webp);
 }
 .motion.party {
   --film: url(/motion/party.webp);
-}
-.motion.receive {
-  --film: url(/motion/receive.webp);
-}
-.motion.sell {
-  --film: url(/motion/sell.webp);
 }
 .motion.send {
   --film: url(/motion/send.webp);
@@ -1444,20 +1417,8 @@ nav button:not([aria-current]) .motion::before,
 .motion.gear {
   --film: url(/motion/settings.webp);
 }
-.motion.shield {
-  --film: url(/motion/shield.webp);
-}
-.motion.spark {
-  --film: url(/motion/spark.webp);
-}
 .motion.success {
   --film: url(/motion/success.webp);
-}
-.motion.swap {
-  --film: url(/motion/swap.webp);
-}
-.motion.wallet {
-  --film: url(/motion/wallet.webp);
 }
 .security > .motion {
   height: 60px;
@@ -1668,9 +1629,7 @@ dialog {
   overscroll-behavior: contain;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .motion::before,
-  nav button:not([aria-current]) .motion::before,
-  .feed .list .motion::before {
+  .motion::before {
     animation: film var(--duration, 3.8s) steps(28, end) infinite;
   }
   .glyph.success::before {
@@ -1728,49 +1687,77 @@ dialog {
   }
 }
 
-.motion.launch {
-  --film: url(/motion/launch.webp);
-  --duration: 1.25s;
+.motion.plane {
+  --film: url(/motion/finance/plane.webp);
+  --duration: 2.617s;
 }
-.motion.parcel {
-  --film: url(/motion/parcel.webp);
-  --duration: 1.25s;
+.motion.palm {
+  --film: url(/motion/finance/palm.webp);
+  --duration: 2.617s;
 }
-.motion.deal {
-  --film: url(/motion/deal.webp);
-  --duration: 1.25s;
+.motion.exchange {
+  --film: url(/motion/finance/exchange.webp);
+  --duration: 2.617s;
 }
-.motion.coin {
-  --film: url(/motion/coin.webp);
-  --duration: 3.15s;
+.motion.card {
+  --film: url(/motion/finance/card.webp);
+  --duration: 2.617s;
 }
-.motion.cash {
-  --film: url(/motion/cash.webp);
-  --duration: 1.25s;
+.motion.sale {
+  --film: url(/motion/finance/sale.webp);
+  --duration: 2.617s;
 }
-.motion.safe {
-  --film: url(/motion/safe.webp);
-  --duration: 2.53s;
+.motion.protection {
+  --film: url(/motion/finance/protection.webp);
+  --duration: 2.617s;
 }
-.motion.present {
-  --film: url(/motion/present.webp);
-  --duration: 2.4s;
+.motion.receipt {
+  --film: url(/motion/finance/receipt.webp);
+  --duration: 2.2s;
 }
-.motion.gem {
-  --film: url(/motion/gem.webp);
-  --duration: 1.33s;
+.motion.scales {
+  --film: url(/motion/finance/scales.webp);
+  --duration: 2.617s;
 }
 .motion.chart {
-  --film: url(/motion/chart.webp);
-  --duration: 1.7s;
+  --film: url(/motion/finance/chart.webp);
+  --duration: 2.617s;
 }
-.motion.stars {
-  --film: url(/motion/stars.webp);
-  --duration: 1.25s;
+.motion.deposit {
+  --film: url(/motion/finance/deposit.webp);
+  --duration: 2.617s;
 }
-.motion.gem,
+.motion.briefcase {
+  --film: url(/motion/finance/briefcase.webp);
+  --duration: 2.617s;
+}
+.motion.clock {
+  --film: url(/motion/finance/clock.webp);
+  --duration: 2.617s;
+}
+.motion.contacts {
+  --film: url(/motion/finance/contacts.webp);
+  --duration: 2.617s;
+}
+.motion.notes {
+  --film: url(/motion/finance/notes.webp);
+  --duration: 2.617s;
+}
+.motion.ETH {
+  --film: url(/motion/finance/ETH.webp);
+  --duration: 2.617s;
+}
+.motion.SOL {
+  --film: url(/motion/finance/SOL.webp);
+  --duration: 2.617s;
+}
+.motion.TON {
+  --film: url(/motion/finance/TON.webp);
+  --duration: 2.617s;
+}
+.motion.scales,
 .motion.chart,
-.motion.stars {
+.motion.deposit {
   width: 54px;
   height: 54px;
   margin: 12px auto;

@@ -46,7 +46,7 @@ function Receive({
         >
           <Icon name="close" />
         </button>
-        <Icon name="stars" />
+        <Icon name="deposit" />
         <h2>Получить {asset}</h2>
         <p>Только {networks[asset]}</p>
         <canvas ref={canvas} aria-label="QR адреса" />

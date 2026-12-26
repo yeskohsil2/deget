@@ -10,25 +10,25 @@ const paths = {
   close: "M6 6l12 12M6 18 18 6",
 }
 const animations = {
-  Отправить: "launch",
-  Получить: "parcel",
-  Обменять: "deal",
-  Купить: "coin",
-  Продать: "cash",
-  Кошелёк: "wallet",
+  Отправить: "plane",
+  Получить: "palm",
+  Обменять: "exchange",
+  Купить: "card",
+  Продать: "sale",
+  Кошелёк: "briefcase",
   История: "clock",
   Адреса: "contacts",
   Настройки: "gear",
-  shield: "safe",
+  shield: "protection",
   check: "success",
   copy: "link",
   download: "send",
   party: "party",
-  gift: "present",
-  backup: "backup",
-  gem: "gem",
+  gift: "receipt",
+  backup: "notes",
+  scales: "scales",
   chart: "chart",
-  stars: "stars",
+  deposit: "deposit",
 }
 export function Icon({
   name,
@@ -107,7 +107,11 @@ function Mark({ asset }: { asset: Asset }) {
 export function Token({ asset }: { asset: Asset }) {
   return (
     <span className="token">
-      <Mark asset={asset} />
+      {asset === "USDC" ? (
+        <Mark asset={asset} />
+      ) : (
+        <span aria-hidden="true" className={"motion " + asset} />
+      )}
       <span>
         <Mark asset={asset === "USDC" ? "ETH" : asset} />
       </span>

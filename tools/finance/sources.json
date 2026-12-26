@@ -1,0 +1,70 @@
+{
+  "plane": {
+    "file": "AgADmkUAAk8fMEg/AgADmkUAAk8fMEg.tgs",
+    "duration": 2.617
+  },
+  "palm": {
+    "file": "AgADplIAAqAEEEk/AgADplIAAqAEEEk.tgs",
+    "duration": 2.617
+  },
+  "exchange": {
+    "file": "AgAD-00AAlWVuUk/AgAD-00AAlWVuUk.tgs",
+    "duration": 2.617
+  },
+  "card": {
+    "file": "AgADU0cAAnXIkUs/AgADU0cAAnXIkUs.tgs",
+    "duration": 2.617
+  },
+  "sale": {
+    "file": "AgADz1QAAjcIuUg/AgADz1QAAjcIuUg.tgs",
+    "duration": 2.617
+  },
+  "protection": {
+    "file": "AgADd0gAAn16IEg/AgADd0gAAn16IEg.tgs",
+    "duration": 2.617
+  },
+  "receipt": {
+    "file": "AgADh0sAAsEDkEs/AgADh0sAAsEDkEs.tgs",
+    "duration": 2.2
+  },
+  "scales": {
+    "file": "AgADvVYAAiSL8Uo/AgADvVYAAiSL8Uo.tgs",
+    "duration": 2.617
+  },
+  "chart": {
+    "file": "AgADnVoAAoj_WUs/AgADnVoAAoj_WUs.tgs",
+    "duration": 2.617
+  },
+  "deposit": {
+    "file": "AgAD7lEAAm3fiUs/AgAD7lEAAm3fiUs.tgs",
+    "duration": 2.617
+  },
+  "briefcase": {
+    "file": "AgADYVcAAmhQkUs/AgADYVcAAmhQkUs.tgs",
+    "duration": 2.617
+  },
+  "clock": {
+    "file": "AgADCFcAAsdlsUo/AgADCFcAAsdlsUo.tgs",
+    "duration": 2.617
+  },
+  "contacts": {
+    "file": "AgADB1oAAhGlAUo/AgADB1oAAhGlAUo.tgs",
+    "duration": 2.617
+  },
+  "notes": {
+    "file": "AgADJkoAArZoIEg/AgADJkoAArZoIEg.tgs",
+    "duration": 2.617
+  },
+  "ETH": {
+    "file": "AgAD0lMAAk5yMUg/AgAD0lMAAk5yMUg.tgs",
+    "duration": 2.617
+  },
+  "SOL": {
+    "file": "AgADWlEAAhmfMUg/AgADWlEAAhmfMUg.tgs",
+    "duration": 2.617
+  },
+  "TON": {
+    "file": "AgADflYAAsYloUo/AgADflYAAsYloUo.tgs",
+    "duration": 2.617
+  }
+}

@@ -118,7 +118,7 @@ export function Swap({ from, pending }: { from: string; pending: () => void }) {
 
   return (
     <section>
-      <Icon name="gem" />
+      <Icon name="scales" />
       <h1>Обмен</h1>
       <form
         key={input}
