@@ -159,7 +159,7 @@ export function Portfolio({
   }, [])
   const [balances, setBalances] = useState<Partial<Record<Asset, bigint>>>({})
   const [loading, setLoading] = useState(true)
-  const [failed, setFailed] = useState(false)
+  const missing = assets.filter((token) => balances[token] === undefined)
   const request = useRef<AbortController | null>(null)
 
   const refresh = useCallback(async () => {
@@ -167,22 +167,20 @@ export function Portfolio({
     const controller = new AbortController()
     request.current = controller
     setLoading(true)
-    setFailed(false)
-    const next: Partial<Record<Asset, bigint>> = {}
-    await Promise.all(
-      assets.map(async (token) => {
-        try {
-          next[token] = await loadBalance(
-            token,
-            addresses[token],
-            AbortSignal.any([controller.signal, AbortSignal.timeout(16000)]),
-          )
-        } catch {
-          if (!controller.signal.aborted) setFailed(true)
-        }
-      }),
+    const results = await Promise.allSettled(
+      assets.map((token) =>
+        loadBalance(
+          token,
+          addresses[token],
+          AbortSignal.any([controller.signal, AbortSignal.timeout(16000)]),
+        ),
+      ),
     )
     if (!controller.signal.aborted) {
+      const next: Partial<Record<Asset, bigint>> = {}
+      results.forEach((result, index) => {
+        if (result.status === "fulfilled") next[assets[index]] = result.value
+      })
       setBalances(next)
       setLoading(false)
     }
@@ -533,7 +531,18 @@ export function Portfolio({
               Чеки <span>Создать или активировать</span>
             </button>
           )}
-          {failed && <p role="alert">Часть балансов недоступна</p>}
+          {!loading && missing.length > 0 && (
+            <div role="alert">
+              <p>
+                {missing.length === assets.length
+                  ? "Не удалось загрузить балансы"
+                  : "Нет данных по " + missing.join(", ")}
+              </p>
+              <button className="primary" onClick={() => void refresh()}>
+                Повторить
+              </button>
+            </div>
+          )}
           <dialog ref={detail}>
             <section>
               <button

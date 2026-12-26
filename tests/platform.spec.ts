@@ -88,3 +88,17 @@ test("opens a test wallet in Telegram with only the five local slots configured"
     await page.getByRole("button", { name: digit, exact: true }).click()
   await expect(page.locator("nav")).toBeVisible({ timeout: 18000 })
 })
+
+test("blocks a testnet build connected to a mainnet API", async ({ page }) => {
+  await page.route("**/api/network", (route) =>
+    route.fulfill({ json: { environment: "mainnet" } }),
+  )
+  await page.goto("/")
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Сети сайта и API не совпадают",
+  )
+  await expect(page.getByText("Создать кошелёк")).toHaveCount(0)
+  await page.unroute("**/api/network")
+  await page.getByText("Повторить").click()
+  await expect(page.getByText("Создать кошелёк")).toBeVisible()
+})

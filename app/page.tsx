@@ -1,5 +1,5 @@
 "use client"
-import { environment, live } from "../shared/network.ts"
+import { environment } from "../shared/network.ts"
 
 import { useEffect, useState } from "react"
 import { notifyTelegram } from "./bridge"
@@ -9,7 +9,9 @@ import { watchSheets } from "./sheets"
 
 export default function Home() {
   useEffect(watchSheets, [])
-  const [checked, confirmNetwork] = useState(!live)
+  const [network, setNetwork] = useState<
+    "checking" | "ready" | "mismatch" | "unavailable"
+  >("checking")
   const [notice, setNotice] = useState("")
   const [offline, setOffline] = useState(false)
   const [ready, setReady] = useState<boolean>()
@@ -45,23 +47,29 @@ export default function Home() {
       }
     }
     checkDevice()
-    if (live)
-      void fetch("/api/network", {
-        cache: "no-store",
-        signal: AbortSignal.timeout(8000),
-      })
-        .then((r) => r.json())
-        .then((result) => {
-          if (result.environment !== environment)
-            throw new Error("Network mismatch")
-          confirmNetwork(true)
-        })
-        .catch(() =>
-          setNotice(
-            "Основная сеть API недоступна. Проверьте настройки сети и обновите страницу.",
-          ),
+    const controller = new AbortController()
+    void fetch("/api/network", {
+      cache: "no-store",
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Network unavailable")
+        const data: unknown = await response.json()
+        if (
+          !data ||
+          typeof data !== "object" ||
+          !("environment" in data) ||
+          (data.environment !== "mainnet" && data.environment !== "testnet")
         )
+          throw new Error("Invalid environment")
+        if (!controller.signal.aborted)
+          setNetwork(data.environment === environment ? "ready" : "mismatch")
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setNetwork("unavailable")
+      })
     return () => {
+      controller.abort()
       window.removeEventListener("online", update)
       window.removeEventListener("offline", update)
     }
@@ -70,7 +78,18 @@ export default function Home() {
     <>
       {notice && <aside>{notice}</aside>}
       {offline && <aside role="status">Офлайн · сеть недоступна</aside>}
-      {ready === undefined || !checked ? (
+      {network === "mismatch" || network === "unavailable" ? (
+        <section>
+          <p role="alert">
+            {network === "mismatch"
+              ? "Сети сайта и API не совпадают. Проверьте NEXT_PUBLIC_NETWORK и пересоберите сайт."
+              : "Не удалось проверить сеть кошелька."}
+          </p>
+          <button className="primary" onClick={() => window.location.reload()}>
+            Повторить
+          </button>
+        </section>
+      ) : ready === undefined || network === "checking" ? (
         <p>Проверяем устройство…</p>
       ) : !ready ? (
         <p role="alert">

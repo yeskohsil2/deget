@@ -259,3 +259,28 @@ test("slides between sections on release and keeps keyboard navigation", async (
     )
     .toBe("none")
 })
+
+test("distinguishes failed assets from zero and retries failed loads", async ({
+  page,
+}) => {
+  test.setTimeout(60000)
+  let retry = false
+  await page.route("**/api/balance", (route) => {
+    if (!retry && route.request().postDataJSON().asset === "SOL")
+      return route.fulfill({ status: 503 })
+    return route.fulfill({ json: { amount: "0" } })
+  })
+  await page.goto("/")
+  await page.getByText("Восстановить по фразе").click()
+  await page.locator("textarea").fill("abandon ".repeat(11) + "about")
+  await page.getByText("Продолжить").click()
+  await createPin(page)
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Нет данных по SOL",
+  )
+  await expect(page.locator(".quantity")).toHaveText(["0", "0", "—", "0"])
+  retry = true
+  await page.getByRole("main").getByRole("alert").getByText("Повторить").click()
+  await expect(page.locator(".quantity")).toHaveText(["0", "0", "0", "0"])
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0)
+})

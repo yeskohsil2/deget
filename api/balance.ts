@@ -1,3 +1,4 @@
+import { mainnetRpc } from "./rpc-url.ts"
 import { live, tonApi } from "../shared/network.ts"
 import { createPublicClient, http, isAddress } from "viem"
 import { sepolia, mainnet } from "viem/chains"
@@ -7,7 +8,7 @@ import { Address } from "@ton/core"
 
 export const chain = live ? mainnet : sepolia
 export const rpc = live
-  ? process.env.ETHEREUM_MAINNET_RPC || "https://ethereum-rpc.publicnode.com"
+  ? mainnetRpc("ETHEREUM_MAINNET_RPC", process.env.ETHEREUM_MAINNET_RPC)
   : "https://ethereum-sepolia-rpc.publicnode.com"
 export const ethereum = createPublicClient({
   chain,
@@ -18,7 +19,7 @@ export const ethereum = createPublicClient({
 })
 export const solana = createSolanaRpc(
   live
-    ? process.env.SOLANA_MAINNET_RPC || "https://api.mainnet.solana.com"
+    ? mainnetRpc("SOLANA_MAINNET_RPC", process.env.SOLANA_MAINNET_RPC)
     : "https://api.devnet.solana.com",
 )
 
