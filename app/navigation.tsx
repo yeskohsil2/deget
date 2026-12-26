@@ -1,7 +1,12 @@
-import { useRef, type PointerEvent } from "react"
+import { useRef, useState, type PointerEvent } from "react"
 import { Icon } from "./icons"
+import "./nav.css"
 
 const sections = ["Кошелёк", "История", "Адреса", "Обмен", "Настройки"] as const
+
+function haptic() {
+  ;(window as any).Telegram?.WebApp?.HapticFeedback?.selectionChanged()
+}
 
 export function Navigation({
   tab,
@@ -10,17 +15,26 @@ export function Navigation({
   tab: string
   navigate: (label: string) => void
 }) {
+  const [over, setOver] = useState<number | null>(null)
   const drag = useRef<{
     id: number
     start: number
     left: number
     width: number
+    index: number
     moving: boolean
   } | null>(null)
+
+  const current = Math.max(
+    0,
+    sections.findIndex((label) => label === tab),
+  )
+  const active = over ?? (tab === "Чеки" ? 0 : sections.findIndex((l) => l === tab))
 
   function reset(event: PointerEvent<HTMLElement>) {
     if (drag.current?.id !== event.pointerId) return
     drag.current = null
+    setOver(null)
     event.currentTarget.style.removeProperty("--slide")
     delete event.currentTarget.dataset.dragging
   }
@@ -42,6 +56,7 @@ export function Navigation({
           start: event.clientX,
           left: bar.getBoundingClientRect().left + first.offsetLeft,
           width: (bar.clientWidth - 2 * first.offsetLeft) / sections.length,
+          index: current,
           moving: false,
         }
       }}
@@ -57,6 +72,12 @@ export function Navigation({
         }
         const offset = position(event.clientX, state.left, state.width)
         bar.style.setProperty("--slide", offset * 100 + "%")
+        const index = Math.round(offset)
+        if (index !== state.index) {
+          state.index = index
+          haptic()
+        }
+        setOver(index)
       }}
       onPointerUp={(event) => {
         const state = drag.current
@@ -82,15 +103,14 @@ export function Navigation({
         if (event.target === event.currentTarget) reset(event)
       }}
     >
-      {sections.map((label) => (
+      {sections.map((label, i) => (
         <button
           key={label}
-          aria-current={
-            tab === label || (tab === "Чеки" && label === "Кошелёк")
-              ? "page"
-              : undefined
-          }
-          onClick={() => navigate(label)}
+          aria-current={active === i ? "page" : undefined}
+          onClick={() => {
+            if (active !== i) haptic()
+            navigate(label)
+          }}
         >
           <Icon name={label === "Обмен" ? "Обменять" : label} />
           {label}
